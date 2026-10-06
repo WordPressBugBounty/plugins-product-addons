@@ -38,61 +38,12 @@ class Options {
 	 * @return array Modified plugin action links.
 	 */
 	public function plugin_action_links_callback( $links ) {
-		$offer_config = array(
-			array(
-				'start'  => '2026-09-02 00:00 Asia/Dhaka',
-				'end'    => '2026-10-10 23:59 Asia/Dhaka',
-				'text'   => __(
-					'Get Pro at $52',
-					'product-addons'
-				),
-				'utmKey' => 'plugin_meta_base_price',
-			),
-		);
 
 		$setting_link = array(
 			'prad_options' => '<a href="' . esc_url( admin_url( 'admin.php?page=prad-dashboard#lists' ) ) . '">' . esc_html__( 'Create Options', 'product-addons' ) . '</a>',
 		);
 
-		$upgrade_link = array();
-
-		$text = esc_html__( 'Upgrade to Pro', 'product-addons' );
-		$url  = Xpo::generate_utm_link(
-			array(
-				'utmKey' => 'plugin_meta',
-			)
-		);
-
-		foreach ( $offer_config as $offer ) {
-			$current_time = gmdate( 'U' );
-			$notice_start = gmdate( 'U', strtotime( $offer['start'] ) );
-			$notice_end   = gmdate( 'U', strtotime( $offer['end'] ) );
-			if ( $current_time >= $notice_start && $current_time <= $notice_end ) {
-				$url  = Xpo::generate_utm_link(
-					array(
-						'utmKey' => $offer['utmKey'],
-					)
-				);
-				$text = $offer['text'];
-				break;
-			}
-		}
-
-		// Pro decides here whether to override this with a renew link, or suppress
-		// it entirely (valid license) — free never checks license state itself.
-		$link = apply_filters(
-			'prad_pro_renew_link',
-			array(
-				'text' => $text,
-				'url'  => $url,
-			)
-		);
-
-		if ( $link ) {
-			$upgrade_link['prad_pro'] = '<a style="color: #e83838; font-weight: bold;" target="_blank" href="' . esc_url( $link['url'] ) . '">' . esc_html( $link['text'] ) . '</a>';
-		}
-
-		return array_merge( $setting_link, $links, $upgrade_link );
+		return array_merge( $setting_link, $links );
 	}
 
 	/**
@@ -165,49 +116,6 @@ class Options {
 				'prad-dashboard#' . $key,
 				array( __CLASS__, 'tab_page_content' )
 			);
-		}
-
-		$upgrade_link_text = __( 'Upgrade to Pro!', 'product-addons' );
-		$upgrade_link      = Xpo::generate_utm_link(
-			array(
-				'utmKey' => 'sub_menu',
-			)
-		);
-
-		// Pro decides here whether to override this with a renew link, or suppress
-		// it entirely (valid license) — free never checks license state itself.
-		$link = apply_filters(
-			'prad_pro_renew_link',
-			array(
-				'text' => $upgrade_link_text,
-				'url'  => $upgrade_link,
-			)
-		);
-
-		$upgrade_link      = $link ? $link['url'] : '';
-		$upgrade_link_text = $link ? $link['text'] : '';
-
-		if ( ! empty( $upgrade_link ) ) {
-			ob_start();
-			?>
-				<a href="<?php echo esc_url( $upgrade_link ); ?>" target="_blank" class="prad-go-pro">
-					<svg width="20" height="20" viewBox="0 0 20 20" fill="none" xmlns="http://www.w3.org/2000/svg">
-						<path d="M2.86 6.553a.5.5 0 01.823-.482l3.02 2.745c.196.178.506.13.64-.098L9.64 4.779a.417.417 0 01.72 0l2.297 3.939a.417.417 0 00.64.098l3.02-2.745a.5.5 0 01.823.482l-1.99 8.63a.833.833 0 01-.813.646H5.663a.833.833 0 01-.812-.646L2.86 6.553z" stroke="currentColor" stroke-width="1.5"></path>
-					</svg>
-					<span><?php echo esc_html( $upgrade_link_text ); ?></span>
-				</a>
-			<?php
-			$submenu_content = ob_get_clean();
-
-			add_submenu_page(
-				'prad-dashboard',
-				'',
-				$submenu_content,
-				$menupage_cap,
-				'prad-pro',
-				array( self::class, 'handle_external_redirects' )
-			);
-
 		}
 	}
 

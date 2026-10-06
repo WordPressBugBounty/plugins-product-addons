@@ -7,6 +7,7 @@
  */
 namespace PRAD\Includes;
 
+use PRAD\Includes\Admin\Notice\Notice;
 use PRAD\Includes\Admin\Options;
 use PRAD\Includes\Admin\Product\ProductEdit;
 use PRAD\Includes\Common\Hooks;
@@ -57,6 +58,8 @@ class Initialization {
 		new ShopCompatibilty();
 
 		new Cleanup();
+
+		new Notice();
 	}
 
 
@@ -125,6 +128,8 @@ class Initialization {
 							 * @param bool $show Default true.
 							 */
 							'showUpsell'     => (bool) apply_filters( 'prad_show_upsell', true ),
+							// Hello bar id => 'hide' once dismissed through the prad/hello_bar route.
+							'helloBar'       => Notice::get_hellobar_config(),
 						)
 					)
 				);

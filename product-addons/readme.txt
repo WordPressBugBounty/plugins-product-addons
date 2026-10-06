@@ -4,7 +4,7 @@ Tags: product addons, woocommerce product addons, extra product options, product
 Requires at least: 6.8
 Tested up to: 7.1
 Requires PHP: 7.4
-Stable tag: 1.8.4
+Stable tag: 1.8.5
 License: GPLv3
 License URI: http://www.gnu.org/licenses/gpl-3.0.html
  
@@ -243,6 +243,10 @@ Clicking a tutorial play button loads an embedded video from YouTube (Google). Y
 4. Editable Custom Fields (Addon blocks)
 
 == Changelog ==
+= 1.8.5 – 6th October 2026 =
+* New: The add-on editor has separate Publish and Save Draft buttons.
+* Fix: The option REST endpoints now accept only option set IDs, so they can no longer read, change or delete other posts.
+
 = 1.8.4 – 30th September 2026 =
 * Fix: Performance improvements.
 

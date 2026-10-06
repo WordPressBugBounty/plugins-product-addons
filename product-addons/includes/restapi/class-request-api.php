@@ -226,6 +226,20 @@ class RequestApi {
 	}
 
 	/**
+	 * Returns the ID as an integer when it belongs to an option set, or 0 otherwise.
+	 *
+	 * Every endpoint that reads or writes a post by ID checks it here first, so a
+	 * request can't reach a page, product or any other post type.
+	 *
+	 * @param mixed $id The requested ID.
+	 * @return int The option set ID, or 0 when it isn't one.
+	 */
+	private function get_option_set_id( $id ) {
+		$id = absint( $id );
+		return ( $id && 'prad_option' === get_post_type( $id ) ) ? $id : 0;
+	}
+
+	/**
 	 * Retrieves option data for a given post ID.
 	 *
 	 * @since 1.0.0
@@ -235,8 +249,8 @@ class RequestApi {
 	 */
 	public function get_option_callback( \WP_REST_Request $request ) {
 		$params = $request->get_params();
-		$id     = isset( $params['id'] ) ? sanitize_text_field( $params['id'] ) : 0;
-		$post   = get_post( $id );
+		$id     = $this->get_option_set_id( isset( $params['id'] ) ? sanitize_text_field( $params['id'] ) : 0 );
+		$post   = $id ? get_post( $id ) : null;
 
 		if ( ! $post ) {
 			return new WP_REST_Response(
@@ -280,7 +294,7 @@ class RequestApi {
 		$params          = $request->get_params();
 		$id              = isset( $params['id'] ) ? sanitize_text_field( $params['id'] ) : '';
 		$title           = isset( $params['title'] ) ? sanitize_text_field( $params['title'] ) : 'Untitled';
-		$status          = isset( $params['status'] ) ? sanitize_text_field( $params['status'] ) : 'draft';
+		$status          = isset( $params['status'] ) && 'publish' === $params['status'] ? 'publish' : 'draft';
 		$content         = isset( $params['content'] ) && is_array( $params['content'] ) ? product_addons()->sanitize_rest_params( $params['content'] ) : '';
 		$required_fields = isset( $params['required_fields'] ) && is_array( $params['required_fields'] ) ? product_addons()->sanitize_rest_params( $params['required_fields'] ) : '';
 		$css             = isset( $params['css'] ) && is_string( $params['css'] ) ? sanitize_textarea_field( $params['css'] ) : '';
@@ -336,6 +350,17 @@ class RequestApi {
 				200
 			);
 		} else {
+			$id = $this->get_option_set_id( $id );
+			if ( ! $id ) {
+				return new WP_REST_Response(
+					array(
+						'success' => false,
+						'message' => __( 'Option set not found.', 'product-addons' ),
+					),
+					404
+				);
+			}
+
 			$attr['ID'] = $id;
 			$update     = wp_update_post( $attr, true );
 
@@ -403,11 +428,21 @@ class RequestApi {
 			);
 		}
 
-		// Convert IDs to an array and update each post.
-		$ids_array = explode( ',', $ids );
+		// Convert IDs to an array and update each option set; other IDs are skipped.
+		$ids_array = array_filter( array_map( array( $this, 'get_option_set_id' ), explode( ',', $ids ) ) );
+		if ( empty( $ids_array ) ) {
+			return new WP_REST_Response(
+				array(
+					'success' => false,
+					'message' => __( 'No option sets found for the given IDs.', 'product-addons' ),
+				),
+				404
+			);
+		}
+
 		foreach ( $ids_array as $id ) {
 			$attr = array(
-				'ID'          => (int) $id,
+				'ID'          => $id,
 				'post_status' => ( 'active' === $status ) ? 'publish' : 'draft',
 			);
 
@@ -475,12 +510,20 @@ class RequestApi {
 			);
 		}
 
-		// Convert IDs to an array and delete each post.
-		$gallery_image_data = get_option( 'prad_product_image_update_data', array() );
-		$ids_array          = explode( ',', $ids );
-		foreach ( $ids_array as $id ) {
-			$id = (int) $id; // Ensure ID is an integer.
+		// Convert IDs to an array and delete each option set; other IDs are skipped.
+		$ids_array = array_filter( array_map( array( $this, 'get_option_set_id' ), explode( ',', $ids ) ) );
+		if ( empty( $ids_array ) ) {
+			return new WP_REST_Response(
+				array(
+					'success' => false,
+					'message' => __( 'No option sets found for the given IDs.', 'product-addons' ),
+				),
+				404
+			);
+		}
 
+		$gallery_image_data = get_option( 'prad_product_image_update_data', array() );
+		foreach ( $ids_array as $id ) {
 			if ( isset( $gallery_image_data[ $id ] ) ) {
 				unset( $gallery_image_data[ $id ] );
 			}
@@ -542,8 +585,9 @@ class RequestApi {
 			);
 		}
 
-		// Retrieve the post object and proceed with duplication.
-		$post = get_post( $id );
+		// Retrieve the option set and proceed with duplication.
+		$id   = $this->get_option_set_id( $id );
+		$post = $id ? get_post( $id ) : null;
 		if ( ! $post ) {
 			return new WP_REST_Response(
 				array(
@@ -873,10 +917,8 @@ class RequestApi {
 				400
 			);
 		}
-		$is_published = false;
-		if ( $option_id && 'new' !== $option_id ) {
-			$is_published = 'publish' === get_post_status( $option_id );
-		}
+		$option_id    = $this->get_option_set_id( $option_id );
+		$is_published = $option_id && 'publish' === get_post_status( $option_id );
 
 		$assign_type = $assigned_data['aType'];
 
@@ -1093,7 +1135,7 @@ class RequestApi {
 	 */
 	public function get_assign_product_callback( \WP_REST_Request $request ) {
 		$request_params = $request->get_params();
-		$option_id      = ! empty( $request_params['option_id'] ) ? sanitize_text_field( $request_params['option_id'] ) : '';
+		$option_id      = $this->get_option_set_id( ! empty( $request_params['option_id'] ) ? sanitize_text_field( $request_params['option_id'] ) : 0 );
 
 		if ( $option_id ) {
 			return new WP_REST_Response(
@@ -1127,7 +1169,7 @@ class RequestApi {
 	 */
 	public function set_assign_product_callback( \WP_REST_Request $request ) {
 		$params        = $request->get_params();
-		$option_id     = ! empty( $params['option_id'] ) ? sanitize_text_field( $params['option_id'] ) : '';
+		$option_id     = $this->get_option_set_id( ! empty( $params['option_id'] ) ? sanitize_text_field( $params['option_id'] ) : 0 );
 		$product_image = ! empty( $params['product_image'] ) ? product_addons()->sanitize_rest_params( $params['product_image'] ) : array();
 		$nonce         = isset( $params['wpnonce'] ) ? sanitize_text_field( $params['wpnonce'] ) : '';
 

@@ -2,14 +2,14 @@
 # This file is distributed under the GPLv3.
 msgid ""
 msgstr ""
-"Project-Id-Version: WowAddons – Product Addons and Product Options With Custom Fields 1.8.4\n"
+"Project-Id-Version: WowAddons – Product Addons and Product Options With Custom Fields 1.8.5\n"
 "Report-Msgid-Bugs-To: https://wordpress.org/support/plugin/build\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
-"POT-Creation-Date: 2026-09-30T08:18:05+00:00\n"
+"POT-Creation-Date: 2026-10-06T10:47:53+00:00\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "X-Generator: WP-CLI 2.8.1\n"
 "X-Domain: product-addons\n"
@@ -30,61 +30,88 @@ msgstr ""
 msgid "https://www.wpxpo.com/about"
 msgstr ""
 
-#: includes/admin/class-options.php:45
-msgid "Get Pro at $52"
-msgstr ""
-
-#: includes/admin/class-options.php:54
+#: includes/admin/class-options.php:43
 #: assets/js/prad-product-edit.js:151
 #: assets/js/wowaddons.js:166
 msgid "Create Options"
 msgstr ""
 
 #: includes/admin/class-options.php:59
-msgid "Upgrade to Pro"
-msgstr ""
-
-#: includes/admin/class-options.php:108
 msgid "Docs"
 msgstr ""
 
-#: includes/admin/class-options.php:109
+#: includes/admin/class-options.php:60
 msgid "Support"
 msgstr ""
 
-#: includes/admin/class-options.php:126
-#: includes/admin/class-options.php:127
-#: includes/admin/class-options.php:151
-#: includes/admin/class-options.php:152
+#: includes/admin/class-options.php:77
+#: includes/admin/class-options.php:78
+#: includes/admin/class-options.php:102
+#: includes/admin/class-options.php:103
 msgid "WowAddons"
 msgstr ""
 
-#: includes/admin/class-options.php:137
+#: includes/admin/class-options.php:88
 msgid "WowAddons Dashboard"
 msgstr ""
 
-#: includes/admin/class-options.php:138
+#: includes/admin/class-options.php:89
 #: assets/js/wowaddons.js:1
 msgid "Dashboard"
 msgstr ""
 
-#: includes/admin/class-options.php:144
+#: includes/admin/class-options.php:95
 #: assets/js/wowaddons.js:1
 msgid "Option Set"
 msgstr ""
 
-#: includes/admin/class-options.php:145
+#: includes/admin/class-options.php:96
 #: assets/js/wowaddons.js:1
 msgid "Analytics"
 msgstr ""
 
-#: includes/admin/class-options.php:146
+#: includes/admin/class-options.php:97
 #: assets/js/wowaddons.js:1
 msgid "Settings"
 msgstr ""
 
-#: includes/admin/class-options.php:170
-msgid "Upgrade to Pro!"
+#: includes/admin/notice/class-campaigns.php:59
+msgid "Summer Sale - Up to 50% OFF"
+msgstr ""
+
+#: includes/admin/notice/class-campaigns.php:65
+msgid "Up to 55% off"
+msgstr ""
+
+#: includes/admin/notice/class-campaigns.php:82
+msgid "New Year Offer!"
+msgstr ""
+
+#: includes/admin/notice/class-campaigns.php:123
+#: assets/js/wowaddons.js:1
+msgid "Flash Sale:"
+msgstr ""
+
+#. translators: %s: discount percentage
+#: includes/admin/notice/class-campaigns.php:125
+msgid "Enjoy up to %s on WowAddons Pro."
+msgstr ""
+
+#: includes/admin/notice/class-notice.php:155
+msgid "Hello Bar Action performed"
+msgstr ""
+
+#: includes/admin/notice/class-promo-links.php:48
+#: includes/admin/notice/class-promo-links.php:184
+msgid "Upgrade to Pro"
+msgstr ""
+
+#: includes/admin/notice/types/class-content-notice.php:38
+msgid "Upgrade Now!"
+msgstr ""
+
+#: includes/admin/notice/views/banner.php:32
+msgid "Close Banner"
 msgstr ""
 
 #: includes/blocks/class-render-product-fields.php:112
@@ -168,129 +195,138 @@ msgstr ""
 msgid "Addons Field"
 msgstr ""
 
-#: includes/restapi/class-request-api.php:245
-#: includes/restapi/class-request-api.php:551
+#: includes/restapi/class-request-api.php:259
+#: includes/restapi/class-request-api.php:595
 msgid "Post not found."
 msgstr ""
 
-#: includes/restapi/class-request-api.php:293
-#: includes/restapi/class-request-api.php:390
-#: includes/restapi/class-request-api.php:462
-#: includes/restapi/class-request-api.php:529
-#: includes/restapi/class-request-api.php:617
-#: includes/restapi/class-request-api.php:664
-#: includes/restapi/class-request-api.php:1138
-#: includes/restapi/class-request-api.php:1365
-#: includes/restapi/class-request-api.php:1430
+#: includes/restapi/class-request-api.php:307
+#: includes/restapi/class-request-api.php:415
+#: includes/restapi/class-request-api.php:497
+#: includes/restapi/class-request-api.php:572
+#: includes/restapi/class-request-api.php:661
+#: includes/restapi/class-request-api.php:708
+#: includes/restapi/class-request-api.php:1180
+#: includes/restapi/class-request-api.php:1407
+#: includes/restapi/class-request-api.php:1472
 msgid "Invalid or missing nonce."
 msgstr ""
 
-#: includes/restapi/class-request-api.php:307
+#: includes/restapi/class-request-api.php:321
 msgid "Option set updated & published."
 msgstr ""
 
-#: includes/restapi/class-request-api.php:308
+#: includes/restapi/class-request-api.php:322
 msgid "Option set updated & saved as a draft."
 msgstr ""
 
-#: includes/restapi/class-request-api.php:315
+#: includes/restapi/class-request-api.php:329
 msgid "Failed to create a new option."
 msgstr ""
 
-#: includes/restapi/class-request-api.php:346
+#: includes/restapi/class-request-api.php:358
+msgid "Option set not found."
+msgstr ""
+
+#: includes/restapi/class-request-api.php:371
 msgid "Failed to update the option."
 msgstr ""
 
-#: includes/restapi/class-request-api.php:400
-#: includes/restapi/class-request-api.php:472
+#: includes/restapi/class-request-api.php:425
+#: includes/restapi/class-request-api.php:507
 msgid "No IDs provided."
 msgstr ""
 
+#: includes/restapi/class-request-api.php:437
+#: includes/restapi/class-request-api.php:519
+msgid "No option sets found for the given IDs."
+msgstr ""
+
 #. translators: %1s - Post Id, %2s - Error Message
-#: includes/restapi/class-request-api.php:422
+#: includes/restapi/class-request-api.php:457
 msgid "Failed to update post ID: %1$s. Error: %2$s"
 msgstr ""
 
-#: includes/restapi/class-request-api.php:438
+#: includes/restapi/class-request-api.php:473
 msgid "Items updated successfully."
 msgstr ""
 
-#: includes/restapi/class-request-api.php:503
+#: includes/restapi/class-request-api.php:546
 msgid "Items deleted successfully."
 msgstr ""
 
-#: includes/restapi/class-request-api.php:539
+#: includes/restapi/class-request-api.php:582
 msgid "No ID provided."
 msgstr ""
 
 #. translators: %1s - Post Id
-#: includes/restapi/class-request-api.php:576
+#: includes/restapi/class-request-api.php:620
 msgid "Failed to duplicate post ID: %s."
 msgstr ""
 
-#: includes/restapi/class-request-api.php:593
+#: includes/restapi/class-request-api.php:637
 msgid "Item duplicated successfully."
 msgstr ""
 
-#: includes/restapi/class-request-api.php:636
+#: includes/restapi/class-request-api.php:680
 msgid "Imported successfully."
 msgstr ""
 
-#: includes/restapi/class-request-api.php:871
+#: includes/restapi/class-request-api.php:915
 msgid "Invalid assigned data."
 msgstr ""
 
-#: includes/restapi/class-request-api.php:1149
+#: includes/restapi/class-request-api.php:1191
 msgid "No ID found"
 msgstr ""
 
-#: includes/restapi/class-request-api.php:1166
+#: includes/restapi/class-request-api.php:1208
 msgid "Invalid assignment type."
 msgstr ""
 
-#: includes/restapi/class-request-api.php:1248
+#: includes/restapi/class-request-api.php:1290
 msgid "Option Assigned Updated successfully"
 msgstr ""
 
-#: includes/restapi/class-request-api.php:1390
+#: includes/restapi/class-request-api.php:1432
 msgid "Style saved successfully."
 msgstr ""
 
-#: includes/restapi/class-request-api.php:1443
+#: includes/restapi/class-request-api.php:1485
 msgid "Settings saved successfully."
 msgstr ""
 
-#: includes/restapi/class-request-api.php:1507
-#: includes/restapi/class-request-api.php:1587
-#: includes/restapi/class-request-api.php:1712
+#: includes/restapi/class-request-api.php:1549
+#: includes/restapi/class-request-api.php:1629
+#: includes/restapi/class-request-api.php:1754
 msgid "Invalid nonce."
 msgstr ""
 
-#: includes/restapi/class-request-api.php:1513
+#: includes/restapi/class-request-api.php:1555
 msgid "No file found."
 msgstr ""
 
-#: includes/restapi/class-request-api.php:1526
+#: includes/restapi/class-request-api.php:1568
 msgid "File upload failed. Please try again."
 msgstr ""
 
-#: includes/restapi/class-request-api.php:1534
+#: includes/restapi/class-request-api.php:1576
 msgid "File size exceeds the maximum allowed limit (25MB)."
 msgstr ""
 
-#: includes/restapi/class-request-api.php:1554
+#: includes/restapi/class-request-api.php:1596
 msgid "Invalid file type. Only JPG, JPEG and PNG files are allowed."
 msgstr ""
 
-#: includes/restapi/class-request-api.php:1566
+#: includes/restapi/class-request-api.php:1608
 msgid "The uploaded file is not a valid image."
 msgstr ""
 
-#: includes/restapi/class-request-api.php:1727
+#: includes/restapi/class-request-api.php:1769
 msgid "Analytics data updated."
 msgstr ""
 
-#: includes/restapi/class-request-api.php:1735
+#: includes/restapi/class-request-api.php:1777
 msgid "Invalid Analytics data."
 msgstr ""
 
@@ -423,6 +459,27 @@ msgstr ""
 
 #: assets/js/wowaddons.js:1
 msgid "Menu"
+msgstr ""
+
+#: assets/js/wowaddons.js:1
+msgid "Upgrade Now"
+msgstr ""
+
+#: assets/js/wowaddons.js:1
+msgid "Enjoy up to 55% off"
+msgstr ""
+
+#: assets/js/wowaddons.js:1
+msgid "on WowAddons Pro"
+msgstr ""
+
+#: assets/js/wowaddons.js:1
+msgid "Grab Now"
+msgstr ""
+
+#: assets/js/wowaddons.js:1
+#: assets/js/wowaddons.js:166
+msgid "Close"
 msgstr ""
 
 #: assets/js/wowaddons.js:1
@@ -1045,6 +1102,7 @@ msgid "Height will be automatically adjusted"
 msgstr ""
 
 #: assets/js/wowaddons.js:161
+#: assets/js/wowaddons.js:167
 msgid "Update"
 msgstr ""
 
@@ -1680,10 +1738,6 @@ msgid "Line through"
 msgstr ""
 
 #: assets/js/wowaddons.js:166
-msgid "Close"
-msgstr ""
-
-#: assets/js/wowaddons.js:166
 msgid "Assign Products"
 msgstr ""
 
@@ -1764,6 +1818,10 @@ msgid "OK"
 msgstr ""
 
 #: assets/js/wowaddons.js:166
+msgid "Exit"
+msgstr ""
+
+#: assets/js/wowaddons.js:166
 msgid "Enter Option Set Name"
 msgstr ""
 
@@ -1777,11 +1835,19 @@ msgid "Global Style"
 msgstr ""
 
 #: assets/js/wowaddons.js:167
-msgid "Save"
+msgid "Save as Draft"
 msgstr ""
 
 #: assets/js/wowaddons.js:167
-msgid "Saved"
+msgid "Publish"
+msgstr ""
+
+#: assets/js/wowaddons.js:167
+msgid "More save options"
+msgstr ""
+
+#: assets/js/wowaddons.js:167
+msgid "Switch to Draft"
 msgstr ""
 
 #: assets/js/wowaddons.js:167
