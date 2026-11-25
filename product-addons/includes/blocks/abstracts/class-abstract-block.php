@@ -78,48 +78,10 @@ abstract class Abstract_Block implements Block_Interface {
 	/**
 	 * Get the block's options.
 	 *
-	 * The free blocks call this without an argument and get the options minus the
-	 * ones the user has switched off. The Pro blocks pass `true` and get every option.
-	 *
-	 * @param bool $return_all Return every option, hidden or not.
 	 * @return array
 	 */
-	protected function get_field_options( $return_all = false ) {
-		$options = $this->get_property( '_options', array() );
-
-		return $return_all ? $options : $this->filter_visible_options( $options );
-	}
-
-	/**
-	 * Whether an option/product entry has been switched off with its "visible" toggle.
-	 *
-	 * @param mixed $item Option entry from the block data.
-	 * @return bool
-	 */
-	protected function is_option_hidden( $item ): bool {
-		return is_array( $item ) && false === ( $item['visible'] ?? true );
-	}
-
-	/**
-	 * Drop options the user has hidden.
-	 *
-	 * Array keys are preserved so an option keeps the index it was saved with — that
-	 * index is what the front end submits and the cart looks up.
-	 *
-	 * @param mixed $options Option entries from the block data.
-	 * @return mixed
-	 */
-	protected function filter_visible_options( $options ) {
-		if ( ! is_array( $options ) ) {
-			return $options;
-		}
-
-		return array_filter(
-			$options,
-			function ( $item ) {
-				return ! $this->is_option_hidden( $item );
-			}
-		);
+	protected function get_field_options() {
+		return $this->get_property( '_options', array() );
 	}
 
 	/**
@@ -129,18 +91,6 @@ abstract class Abstract_Block implements Block_Interface {
 	 */
 	protected function get_block_id(): string {
 		return $this->get_property( 'blockid', '' );
-	}
-
-	/**
-	 * Kept only so WowAddons Pro 1.2.1 and older, whose block classes still call it, keep
-	 * working. This plugin doesn't use it, and it always returns an empty value.
-	 *
-	 * @deprecated 1.8.3
-	 *
-	 * @return string
-	 */
-	protected function is_formula_value_enabled(): string {
-		return '';
 	}
 
 	/**
@@ -345,6 +295,18 @@ abstract class Abstract_Block implements Block_Interface {
 	}
 
 	/**
+	 * Vertical alignment of an option's row: top when it shows a description, centered otherwise.
+	 *
+	 * @param array $item Option item.
+	 * @return string
+	 */
+	protected function get_item_align( $item ): string {
+		$setting = $this->get_property( 'optionDesc', array() );
+
+		return ! empty( $setting['enabled'] ) && ! empty( $item['optionDesc'] ) ? 'start' : 'center';
+	}
+
+	/**
 	 * Render the option description of a single option.
 	 *
 	 * Extension point: the free plugin renders nothing. product-addons-pro overrides it.
@@ -364,18 +326,6 @@ abstract class Abstract_Block implements Block_Interface {
 	 * @return string
 	 */
 	protected function render_image_preview(): string {
-		return '';
-	}
-
-	/**
-	 * Get the option description used as an image preview tooltip.
-	 *
-	 * Extension point: the free plugin has none. product-addons-pro overrides it.
-	 *
-	 * @param array $item Option item.
-	 * @return string
-	 */
-	public function get_option_tooltip_description( $item ): string {
 		return '';
 	}
 
@@ -437,7 +387,7 @@ abstract class Abstract_Block implements Block_Interface {
 	 * @since 1.8.3
 	 *
 	 * @param int|string $index      Option index, or '' for a block with a single option.
-	 * @param boolean    $full_width Whether the input spans the option's width (swatch-style options).
+	 * @param boolean    $full_width Whether the input spans the option's width.
 	 * @return string
 	 */
 	protected function render_option_input( $index, bool $full_width = false ): string {
@@ -601,8 +551,8 @@ abstract class Abstract_Block implements Block_Interface {
 		?>
 		<div class="prad-d-flex prad-flex-column prad-item-center prad-gap-2 prad-text-center prad-mt-8 prad-block-content-wrapper prad-effect-container">
 			<div>
-				<?php // The title tooltip repeats the visible label below, so it uses the same wp_kses() allow-list as that content. ?>
-				<div title="<?php echo wp_kses( $item->value, $allowed_tags ); ?>" class="prad-block-content prad-ellipsis-2<?php echo esc_attr( $p_url ? ' prad-cursor-pointer prad-product-link' : '' ); ?>" data-phref="<?php echo esc_url( $p_url ); ?>">
+				<?php // The title tooltip repeats the visible label below as plain text: tags are removed and the text is escaped for the attribute. ?>
+				<div title="<?php echo esc_attr( wp_strip_all_tags( $item->value ) ); ?>" class="prad-block-content prad-ellipsis-2<?php echo esc_attr( $p_url ? ' prad-cursor-pointer prad-product-link' : '' ); ?>" data-phref="<?php echo esc_url( $p_url ); ?>">
 					<?php echo wp_kses( $item->value, $allowed_tags ); ?>
 				</div>
 				<?php echo wp_kses( $this->render_option_description( (array) $item ), $allowed_tags ); ?>

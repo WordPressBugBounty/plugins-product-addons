@@ -243,6 +243,7 @@ class CheckoutPage {
 		$is_order_placed = 'order_placed' === $move_stage;
 		$changed_value   = $val['value'];
 		$collected_paths = array();
+		$moved_urls      = array();
 
 		if ( isset( $val['prad_additional']['field_raw'] ) ) {
 			$field = $val['prad_additional']['field_raw'];
@@ -260,12 +261,28 @@ class CheckoutPage {
 							$collected_paths[] = $changed_path;
 						}
 					}
+					$moved_urls[] = $changed_path;
 					$res .= \wp_kses( '<a href="' . \esc_url( $changed_path ) . '">' . \esc_html( $changed_name ) . '</a>&nbsp;&nbsp;', \apply_filters( 'prad_allowed_html_tags', array() ) );// phpcs:ignore
 				}
 				$res .= '</span>';
 			}
 			$price_html    = $add_price && isset( $val['prad_additional']['opt_price_with_html'] ) ? $val['prad_additional']['opt_price_with_html'] : '';
 			$changed_value = $res . $price_html;
+
+			/**
+			 * Filters the value shown for an upload entry on the order, after its files were moved.
+			 *
+			 * Lets an extension that adds its own upload entry to a cart item show it differently,
+			 * e.g. as a thumbnail instead of a link. Returns the free default unchanged unless hooked.
+			 *
+			 * @since 1.8.6
+			 *
+			 * @param string   $changed_value The value built from the moved files.
+			 * @param array    $val           The extra_data entry.
+			 * @param string[] $moved_urls    The files' URLs at this stage.
+			 * @param string   $move_stage    File move stage: 'temp' or 'order_placed'.
+			 */
+			$changed_value = apply_filters( 'prad_upload_field_checkout_value', $changed_value, $val, $moved_urls, $move_stage );
 		}
 
 		return array(

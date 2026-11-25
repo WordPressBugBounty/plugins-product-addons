@@ -32,7 +32,7 @@ class Textfield_Block extends Abstract_Block {
 	 * @return string
 	 */
 	public function render(): string {
-		$options = $this->get_field_options( true );
+		$options = $this->get_field_options();
 
 		if ( empty( $options ) ) {
 			return '';
@@ -155,7 +155,19 @@ class Textfield_Block extends Abstract_Block {
 		// Add input-specific attributes.
 		$this->add_input_specific_attributes( $attributes, $input_type );
 
-		return sprintf( '<input %s />', $this->build_attributes( $attributes ) );
+		$html = sprintf( '<input %s />', $this->build_attributes( $attributes ) );
+
+		$max = (int) ( $attributes['maxlength'] ?? 0 );
+		if ( $max > 0 ) {
+			$html = sprintf(
+				'<div class="prad-relative prad-w-full prad-has-char-count">%s<span class="prad-absolute prad-textarea-char-count prad-textfield-char-count">%d/%d</span></div>',
+				$html,
+				product_addons()->strlen( $default_value ),
+				$max
+			);
+		}
+
+		return $html;
 	}
 
 	/**

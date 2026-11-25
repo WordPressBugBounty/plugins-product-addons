@@ -1,20 +1,20 @@
 === WowAddons – Product Addons and Product Options With Custom Fields ===
 Contributors: wpxpo, anik4e, jakirhasan
-Tags: product addons, woocommerce product addons, extra product options, product fields, WooCommerce product fields
+Tags: product addons, extra product options, product fields, custom fields, conditional logic
 Requires at least: 6.8
 Tested up to: 7.1
 Requires PHP: 7.4
-Stable tag: 1.8.5
+Stable tag: 1.9.1
 License: GPLv3
 License URI: http://www.gnu.org/licenses/gpl-3.0.html
  
-Product addons for WooCommerce is the ultimate plugin that lets you add extra product options and fields in your product pages.
+Product addons for WooCommerce is an advanced solution that lets you add extra product options and fields in your product pages.
 
 == Description == 
 
-🥇 The Ultimate **Product Addons** Plugin - With **UX That Wows**. 
-💲  Other Plugins Add Options. We Add **Revenue**.
-💞 A WPXPO Plugin **Trusted by 65K+** Businesses.
+🥇 All-in-one **Product Addons** Plugin with Advanced Fields. 
+💲 Custom Product Options that Help Boost Sales.
+💞 Built by **WPXPO**, the team behind WowStore, PostX and WholesaleX.
 
 😲[View Demo](https://demo.wpxpo.com/wowaddons/) | 🔥[WowAddons Pro](https://www.wpxpo.com/product/wowaddons/) | 📃[Documentation](https://wpxpo.com/docs/wowaddons/)
 
@@ -63,7 +63,7 @@ WowAddons includes a wide range of product addons in the free version. You can u
 
 ✅ **Color Picker:** Let customers choose a custom color.
 
-✅ **Upload:** Allow customers to upload images, documents, or other supported files.
+✅ **Upload:** Let customers upload JPG and PNG images. WowAddons Pro adds more file types, such as PDF.
 
 ✅ **Content:** Add custom content within your product addon layout.
 
@@ -87,12 +87,21 @@ WowAddons Pro adds additional fields for more advanced product customization and
 
 ⭐ **Font Picker:** Let customers choose from available font options.
 
-⭐ **Advanced Formula:** Calculate addon pricing or values using custom formulas.
+⭐ **Advanced Formula:** A separate formula field with its own expression engine, to calculate prices from other fields' values using operators and functions.
 
+⭐ **Advanced Button:** Let customers pick from a group of styled buttons.
+
+⭐ **Advanced Image Swatches:** Let customers choose from image options.
+
+⭐ **Advanced Color Swatches:** Let customers choose from color options.
+
+⭐ **Advanced Products:** Let customers add other products from your store as options.
 
 ## Advanced Features from WowAddons Pro ##
 
 WowAddons Pro adds advanced controls to product addon fields, giving you more flexibility over pricing, option presentation, customer input, and field behavior.
+
+⭐ **Live Personalizer:** Show customers their text, colors and images on a live preview of the product, and save the finished preview with the order.
 
 ⭐ **Formula Value:** Calculate a field's price using your own custom formula.
 
@@ -127,11 +136,11 @@ WowAddons' intuitive builder simplifies adding product options in WooCommerce. C
 
 **Dynamic Price Adjustments**
 
-Charge for WooCommerce product options with regular or sale prices. Product pricing changes dynamically based on the selections. 
+Charge for WooCommerce product options with regular prices (sale prices come with WowAddons Pro). Product pricing changes dynamically based on the selections. 
 
-**Custom File and Image Uploads**
+**Custom Image Uploads**
  
-Enable customers to upload images or files - if you’re running a printing business, you can let users buy shirts, mugs, etc., with the WowAddons product addons plugin. 
+Enable customers to upload JPG and PNG images - if you’re running a printing business, you can let users buy shirts, mugs, etc., with the WowAddons product addons plugin. Other file types, such as PDF, come with WowAddons Pro. 
 
 **Create Fields with Advanced Conditional Logic**
 
@@ -219,7 +228,7 @@ No, WowAddons will not make your site slow, as we have developed it with efficie
 
 = Can customers upload images or files using WowAddons? =
 
-Yes, you can allow your customers to upload images or files by using WowAddons.
+Yes. The free plugin lets customers upload JPG and PNG images. WowAddons Pro adds more file types, such as PDF.
 
 = Can I assign extra options to specific products or categories? =
 
@@ -228,6 +237,17 @@ Yes, you can assign extra options to specific products or products from specific
 = Is custom logic available for all product option fields? =
 
 No, for some product fields like Headings, Texts, advanced custom logic options are not available. But it’s available for other addon options. 
+
+== Privacy ==
+
+WowAddons sends no data to other sites automatically. The only exception is the optional tutorial videos in the builder: opening one loads a YouTube (Google) embed, which sends YouTube your IP address and request details (see "External services" below). Nothing is requested from YouTube until you open a video. WowAddons stores, in your own database:
+
+* **Statistics.** When a visitor views or clicks an option set, a counter goes up. No IP address or personal data is stored. To count each visitor once, the browser keeps a cookie named `prad_cookie_cl_*` (clicks) or `prad_cookie_sc_*` (views) for up to 18 hours. The cookies hold no personal data.
+* **Uploads.** Files customers upload in an Upload field are saved in `wp-content/uploads/prad_option_files/` under a randomised file name and linked from the order. Anyone who has the exact link can open the file, so the random part of the name works as the access key: don't share order links publicly. Files that never reach an order are deleted after 365 days, or the number of days you set in WowAddons > Settings. Files in an order are kept until you set a number of days in WowAddons > Settings.
+* **Public requests and limits.** Two requests from the product page are open to visitors who are not logged in, because shoppers need them: the statistics counter and the file upload. Both check a security token. The counter accepts an event only for a published option set shown on that product, and counts a visitor once per hour. The upload accepts one image or allowed file at a time and limits each visitor (by user ID, or by IP address kept only as a one-way hash for a short time) by number and total size, and the temporary upload folder by total size. Stores can change the limits with filters.
+* **Choices.** What a customer selects or types in an option field is saved with the cart item and the order.
+
+The plugin adds this text to Settings > Privacy > Policy Guide.
 
 == External services ==
 
@@ -243,6 +263,23 @@ Clicking a tutorial play button loads an embedded video from YouTube (Google). Y
 4. Editable Custom Fields (Addon blocks)
 
 == Changelog ==
+= 1.9.1 – 19th November 2026 =
+* Update: The styles of the product page, cart and checkout are now generated by the plugin from your saved design settings. The plugin no longer stores CSS text sent by the browser. Existing designs keep their look.
+* Update: The statistics counter and the file upload, which are open to visitors, now check that the option set is published and shown on that product, count a visitor once per hour, and limit each visitor by number and total size of uploads. A cap on the temporary upload folder keeps it from filling the disk. Stores can change the limits with filters.
+* Update: The affiliate parameter is removed from upgrade links.
+* Update: The notice dismissal data uses WordPress's own transient functions instead of direct database queries.
+* Fix: The builder screens now load every script they depend on.
+* Fix: Text shown in the builder, such as option names and rich content previews, is sanitized before it is displayed.
+* Fix: The character counters of the Text Field and Text Area fields work on servers without the mbstring extension.
+* Fix: The readme and privacy text now say that uploads that never reach an order are deleted after 365 days, as the plugin does.
+
+= 1.9.0 – 22nd October 2026 =
+* Update: The Button, Image Swatches, Color Swatches and Products fields are removed from the plugin, with their builder settings, styles, product page scripts, REST endpoints, cart handling and the "Update product image" setting. They are provided by the Pro plugin as "Advanced" fields.
+* Update: The per-option "Hidden from customers" switch in the builder is removed, as it only existed to hold fields to the old option limits.
+* Fix: The server now checks what a customer posts against the saved option set. Choice fields are priced and labelled from the saved options, a required field must hold a value, and number, range and email values must be valid, so a hand-built request can no longer change an add-on price.
+* Fix: Folders for uploaded files are hardened the same way before and after an order, and the files ask search engines not to index them.
+* Update: The privacy text now says the optional tutorial videos load from YouTube, and that uploaded files are reachable by anyone who has the exact link.
+
 = 1.8.5 – 6th October 2026 =
 * New: The add-on editor has separate Publish and Save Draft buttons.
 * Fix: The option REST endpoints now accept only option set IDs, so they can no longer read, change or delete other posts.
@@ -251,7 +288,7 @@ Clicking a tutorial play button loads an embedded video from YouTube (Google). Y
 * Fix: Performance improvements.
 
 = 1.8.3 – 27th September 2026 =
-* Update: The license page, the license expiry notice, the custom fonts page, the Advanced Formula and Font Picker fields, URL Key, the image preview of Radio, Checkbox and Switch options, and the builder controls for Pro settings are removed from the plugin. They are provided by the Pro plugin.
+* Update: The license page, the license expiry notice, the custom fonts page, the Advanced Formula and Font Picker fields, URL Key, the image preview of Radio, Checkbox and Switch options, and the builder controls for Pro settings are removed from the plugin. They are provided by the Pro plugin. The older Formula field is kept so Formula fields you already created keep working.
 * Update: Button, Image Swatches, Color Swatches and Products fields are no longer limited in how many options or products they show.
 * Update: Options that were hidden in the builder show a button to show them again.
 * Update: The builder and product page scripts have extension points (filters, actions and slots) that other plugins use to add settings, field types, dashboard pages and dashboard menu entries.

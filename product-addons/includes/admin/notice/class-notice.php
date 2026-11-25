@@ -1,4 +1,10 @@
-<?php //phpcs:ignore
+<?php
+/**
+ * Admin notices: sale campaigns, hello bar config and promo links.
+ *
+ * @package PRAD\Notice
+ */
+
 namespace PRAD\Includes\Admin\Notice;
 
 use PRAD\Includes\Xpo;
@@ -18,6 +24,10 @@ require_once __DIR__ . '/class-promo-links.php';
  */
 class Notice {
 
+	/**
+	 * Most stray dismissal rows maybe_remove_stray_dismissals() deletes in one request.
+	 */
+	const STRAY_BATCH = 500;
 
 	/**
 	 * Campaigns showing on this request. Null until first worked out.
@@ -46,6 +56,7 @@ class Notice {
 	public function __construct() {
 		add_action( 'admin_notices', array( $this, 'admin_notices_callback' ) );
 		add_action( 'admin_init', array( $this, 'set_dismiss_notice_callback' ) );
+		add_action( 'admin_init', array( __CLASS__, 'maybe_remove_stray_dismissals' ) );
 		add_action( 'admin_enqueue_scripts', array( $this, 'enqueue_assets' ) );
 
 		// REST API routes.
@@ -111,7 +122,7 @@ class Notice {
 	public static function get_hellobar_config() {
 		$config = array();
 		foreach ( self::get_hellobar_keys() as $key ) {
-			$config[ $key ] = Xpo::get_transient_without_cache( $key );
+			$config[ $key ] = get_transient( Xpo::prefix_transient_name( $key ) );
 		}
 		return $config;
 	}
@@ -119,8 +130,8 @@ class Notice {
 	/**
 	 * Hello bar ids the dashboard may dismiss, from Campaigns::hellobar_keys().
 	 *
-	 * class-campaigns.php is edited for every sale, so it is loaded inside a try: a mistake in it
-	 * empties this list (hello bars can't be closed until it's fixed) instead of breaking wp-admin.
+	 * The file class-campaigns.php is edited for every sale, so it is loaded inside a try: a mistake
+	 * in it empties this list (hello bars can't be closed until it's fixed) instead of breaking wp-admin.
 	 *
 	 * @return string[]
 	 */
@@ -146,7 +157,7 @@ class Notice {
 
 		// The route's args already reject unknown ids; check again in case this is called directly.
 		if ( 'hello_bar' === $type && is_string( $id ) && in_array( $id, self::get_hellobar_keys(), true ) ) {
-			Xpo::set_transient_without_cache( $id, 'hide', 1296000 );
+			set_transient( Xpo::prefix_transient_name( $id ), 'hide', 1296000 );
 		}
 
 		return new \WP_REST_Response(
@@ -159,30 +170,139 @@ class Notice {
 	}
 
 	/**
-	 * Set Notice Dismiss Callback
+	 * Dismiss a campaign notice from its close link.
+	 *
+	 * Runs on admin_init, which also fires for logged-out admin-ajax.php requests, so the
+	 * request must carry the notice's own nonce, come from a user who may see campaigns, and
+	 * name a campaign that exists. Only then is one dismissal stored for that campaign.
 	 *
 	 * @return void
 	 */
 	public function set_dismiss_notice_callback() {
-
-		if ( ! wp_verify_nonce( sanitize_text_field( wp_unslash( $_GET['wpnonce'] ?? '' ) ), 'prad-nonce' ) ) {
+		if ( ! isset( $_GET['prad_notice'] ) || ! self::can_see_campaigns() ) {
 			return;
 		}
 
-		// Install notice dismiss.
-		$install_key = sanitize_text_field( wp_unslash( $_GET['prad_install_key'] ?? '' ) );
-		if ( ! empty( $install_key ) ) {
-			Xpo::set_transient_without_cache( 'prad_install_notice_' . $install_key, 'off' );
+		if ( ! wp_verify_nonce( sanitize_text_field( wp_unslash( $_GET['wpnonce'] ?? '' ) ), Abstract_Campaign_Notice::DISMISS_NONCE ) ) {
+			return;
 		}
-		$notice_key = sanitize_text_field( wp_unslash( $_GET['prad_notice'] ?? '' ) );
-		if ( ! empty( $notice_key ) ) {
-			$interval = (int) sanitize_text_field( wp_unslash( $_GET['prad_interval'] ?? '' ) );
-			if ( ! empty( $interval ) ) {
-				Xpo::set_transient_without_cache( 'prad_get_pro_notice_' . $notice_key, 'off', $interval );
-			} else {
-				Xpo::set_transient_without_cache( 'prad_get_pro_notice_' . $notice_key, 'off' );
+
+		$campaign = self::find_campaign( sanitize_text_field( wp_unslash( $_GET['prad_notice'] ) ) );
+		if ( $campaign ) {
+			$campaign->dismiss();
+		}
+	}
+
+	/**
+	 * Delete, once, the dismissal rows that no campaign uses.
+	 *
+	 * Up to 1.8.5 the close-link handler stored any `prad_install_key` or `prad_notice`
+	 * value it was sent, as an autoloaded option. Install notices no longer exist, and only
+	 * the keys in the campaign registry can be dismissed now, so every other row is removed.
+	 *
+	 * Deletes at most STRAY_BATCH rows per request and finishes on a later one, so a site
+	 * with many such rows isn't held up.
+	 *
+	 * @return void
+	 */
+	public static function maybe_remove_stray_dismissals() {
+		// admin_init also fires for logged-out admin-ajax.php requests, so only a store admin runs this.
+		if ( get_option( 'prad_stray_dismissals_removed' ) || ! self::can_see_campaigns() ) {
+			return;
+		}
+
+		$campaigns = self::get_campaigns();
+		if ( empty( $campaigns ) ) {
+			return; // Registry unreadable: try again on a later request rather than delete real dismissals.
+		}
+
+		$keep = array();
+		foreach ( $campaigns as $campaign ) {
+			if ( $campaign instanceof Abstract_Campaign_Notice ) {
+				$keep[] = '_transient_' . Abstract_Campaign_Notice::DISMISS_PREFIX . $campaign->get_key();
+				$keep[] = '_transient_timeout_' . Abstract_Campaign_Notice::DISMISS_PREFIX . $campaign->get_key();
 			}
 		}
+
+		global $wpdb;
+
+		// No options API finds options by name prefix.
+		$names = $wpdb->get_col( // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- One-time cleanup; see above.
+			$wpdb->prepare(
+				"SELECT option_name FROM {$wpdb->options} WHERE option_name LIKE %s OR option_name LIKE %s OR option_name LIKE %s OR option_name LIKE %s",
+				$wpdb->esc_like( '_transient_prad_install_notice_' ) . '%',
+				$wpdb->esc_like( '_transient_timeout_prad_install_notice_' ) . '%',
+				$wpdb->esc_like( '_transient_' . Abstract_Campaign_Notice::DISMISS_PREFIX ) . '%',
+				$wpdb->esc_like( '_transient_timeout_' . Abstract_Campaign_Notice::DISMISS_PREFIX ) . '%'
+			)
+		);
+
+		$stray = array_diff( (array) $names, $keep );
+		foreach ( array_slice( $stray, 0, self::STRAY_BATCH ) as $name ) {
+			delete_option( $name );
+		}
+
+		if ( count( $stray ) <= self::STRAY_BATCH ) {
+			update_option( 'prad_stray_dismissals_removed', 1, true );
+		}
+	}
+
+	/**
+	 * Whether the current user may see, and so dismiss, campaign notices.
+	 *
+	 * @return bool
+	 */
+	private static function can_see_campaigns() {
+		return current_user_can( 'manage_options' );
+	}
+
+	/**
+	 * The admin screen that shows campaign notices: the Plugins page, where the plugin is listed.
+	 *
+	 * Other admin screens, the WordPress Dashboard included, show none.
+	 *
+	 * @return bool
+	 */
+	private static function is_campaign_screen() {
+		$screen = function_exists( 'get_current_screen' ) ? get_current_screen() : null;
+		return $screen && 'plugins' === $screen->id;
+	}
+
+	/**
+	 * Find a campaign by its key.
+	 *
+	 * @param string $key Campaign key.
+	 * @return Abstract_Campaign_Notice|null Null when no campaign has this key.
+	 */
+	private static function find_campaign( $key ) {
+		if ( '' === $key ) {
+			return null;
+		}
+		foreach ( self::get_campaigns() as $campaign ) {
+			if ( $campaign instanceof Abstract_Campaign_Notice && $campaign->get_key() === $key ) {
+				return $campaign;
+			}
+		}
+		return null;
+	}
+
+	/**
+	 * Every registered campaign, live or not.
+	 *
+	 * The registry is the file edited for every sale. It is loaded here, not at the top, so a
+	 * mistake in it (even a syntax error) hides the campaigns instead of breaking wp-admin.
+	 *
+	 * @return array
+	 */
+	private static function get_campaigns() {
+		try {
+			require_once __DIR__ . '/class-campaigns.php';
+			$campaigns = Campaigns::all();
+		} catch ( \Throwable $e ) {
+			self::log_error( $e );
+			return array();
+		}
+		return is_array( $campaigns ) ? $campaigns : array();
 	}
 
 	/**
@@ -273,6 +393,7 @@ class Notice {
 	 * @return bool
 	 */
 	public function is_available_for_notice() {
+		// phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedHooknameFound -- Shared on purpose: every WPXPO plugin adds its notice priority here, so only one plugin's notice shows at a time.
 		$active_notices = apply_filters( 'xpo_active_notice_lists', array() );
 		if ( empty( $active_notices ) ) {
 			return true;
@@ -304,15 +425,7 @@ class Notice {
 		if ( null === $this->active_campaigns ) {
 			$this->active_campaigns = array();
 
-			// The registry is the file edited for every sale. Load it here, not at the top, so a
-			// mistake in it (even a syntax error) hides the campaigns instead of breaking wp-admin.
-			try {
-				require_once __DIR__ . '/class-campaigns.php';
-				$campaigns = Campaigns::all();
-			} catch ( \Throwable $e ) {
-				self::log_error( $e );
-				$campaigns = array();
-			}
+			$campaigns = self::can_see_campaigns() && self::is_campaign_screen() ? self::get_campaigns() : array();
 
 			foreach ( $campaigns as $campaign ) {
 				try {

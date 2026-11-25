@@ -34,6 +34,27 @@ class Initialization {
 	public function __construct() {
 		$this->requires();
 		add_action( 'admin_enqueue_scripts', array( $this, 'admin_scripts_callback' ) );
+		add_action( 'admin_init', array( $this, 'add_privacy_policy_content' ) );
+	}
+
+	/**
+	 * Adds the plugin's suggested text to Settings > Privacy > Policy Guide.
+	 *
+	 * @since v.1.9.0
+	 * @return void
+	 */
+	public function add_privacy_policy_content() {
+		if ( ! function_exists( 'wp_add_privacy_policy_content' ) ) {
+			return;
+		}
+
+		$content  = '<h2>' . esc_html__( 'What data WowAddons stores', 'product-addons' ) . '</h2>';
+		$content .= '<p class="privacy-policy-tutorial">' . esc_html__( 'WowAddons adds product options to your product pages. It sends no data to other sites automatically. The only exception is the optional tutorial videos in the builder: opening one loads a YouTube (Google) embed, so your browser sends YouTube its IP address and request details.', 'product-addons' ) . '</p>';
+		$content .= '<p>' . esc_html__( 'Statistics: when a visitor views or clicks a product option set, the shop counts it in its own database. No IP address or personal data is stored. To count each visitor once, the browser keeps a cookie named prad_cookie_cl_* (clicks) or prad_cookie_sc_* (views) for up to 18 hours. The cookie holds no personal data.', 'product-addons' ) . '</p>';
+		$content .= '<p>' . esc_html__( 'Uploads: files a customer uploads in an option field are saved in the shop\'s uploads folder (prad_option_files) and linked from the order. Anyone who has the exact link can open the file; the file name contains a random string that can\'t be guessed. Files that never reach an order are deleted after 365 days, or the number of days set in WowAddons > Settings. Files in an order are kept until you set a number of days in WowAddons > Settings.', 'product-addons' ) . '</p>';
+		$content .= '<p>' . esc_html__( 'Choices: what a customer selects or types in an option field is saved with the cart item and the order.', 'product-addons' ) . '</p>';
+
+		wp_add_privacy_policy_content( 'WowAddons', wp_kses_post( wpautop( $content, false ) ) );
 	}
 
 	/**

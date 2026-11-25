@@ -136,16 +136,17 @@ class PriceHandler {
 	 * @return string
 	 */
 	private function resolve_field_display_value( $field, $prad_allowed_html_tags ) {
-		if ( 'section' === $field['type'] ) {
+		if ( 'section' === ( $field['type'] ?? '' ) ) {
 			return '';
 		}
 		if ( isset( $field['type'] ) && 'upload' === $field['type'] ) {
 			return $this->resolve_upload_display_value( $field, $prad_allowed_html_tags );
 		}
-		if ( is_array( $field['value'] ) ) {
-			return $this->resolve_array_value_display( $field['value'], $prad_allowed_html_tags );
+		$value = $field['value'] ?? '';
+		if ( is_array( $value ) ) {
+			return $this->resolve_array_value_display( $value, $prad_allowed_html_tags );
 		}
-		return $field['value'];
+		return $value;
 	}
 
 	/**
@@ -189,7 +190,7 @@ class PriceHandler {
 	}
 
 	/**
-	 * Build display string for labeled choice items (radio, checkbox, color_switch, etc.).
+	 * Build display string for labeled choice items (radio, checkbox, etc.).
 	 *
 	 * @param array $value                  Array of labeled items.
 	 * @param array $prad_allowed_html_tags Allowed HTML tags for wp_kses.
@@ -237,10 +238,33 @@ class PriceHandler {
 		$price_data = array();
 		$extra_data = array();
 
+		// What was posted is only trusted once it matches the saved option set. The formula
+		// fields below read the other fields too, so this runs before any price is worked out.
 		foreach ( $fields as $key => $field ) {
+			if ( is_array( $field ) ) {
+				$fields[ $key ] = $this->normalize_field_selection( $field, $this->get_addon_field_by_blockid( $ctx['merged_content'], $key ) );
+			}
+		}
+
+		foreach ( $fields as $key => $field ) {
+			if ( ! is_array( $field ) ) {
+				continue;
+			}
 			$type = $field['type'] ?? '';
 
-			if ( 'products' === $type ) {
+			/**
+			 * Filters whether a selected field adds nothing to the add-on price, e.g. a field
+			 * whose choice is charged some other way, such as products added to the cart as
+			 * their own lines.
+			 *
+			 * @since 1.9.0
+			 *
+			 * @param bool   $skip  Whether to leave the field out. Default false.
+			 * @param array  $field The field's submitted data.
+			 * @param string $key   Block ID of the field.
+			 * @param array  $ctx   Calculation context, see process_fields().
+			 */
+			if ( apply_filters( 'prad_skip_field_pricing', false, $field, $key, $ctx ) ) {
 				continue;
 			}
 
@@ -261,6 +285,14 @@ class PriceHandler {
 			$option_data = $this->get_options_by_blockid( $ctx['merged_content'], $key );
 			$own_price   = $this->get_field_own_price( $field, $key, $fields, $ctx );
 			if ( ! $option_data && null === $own_price ) {
+				continue;
+			}
+
+			// A saved field whose type has no handler (e.g. a type this plugin no longer ships while Pro is not active)
+			// can't be shown, so a posted value for it adds no price and no cart data.
+			$saved_field = $this->get_addon_field_by_blockid( $ctx['merged_content'], $key );
+			$saved_type  = is_object( $saved_field ) && isset( $saved_field->type ) && is_string( $saved_field->type ) ? $saved_field->type : '';
+			if ( null === $own_price && ! SelectionValidator::has_handler( $saved_type ) ) {
 				continue;
 			}
 
@@ -287,6 +319,88 @@ class PriceHandler {
 		}
 
 		return compact( 'price', 'price_data', 'extra_data' );
+	}
+
+	/**
+	 * Make a posted field agree with its saved definition.
+	 *
+	 * The product page posts each field's type, chosen options and labels, but a request can be
+	 * built by hand. For the field types this plugin ships:
+	 * - a choice field keeps only the option indexes that exist, and its labels come from the
+	 *   saved options, so the price and the label shown in the cart always belong together;
+	 * - a choice field's type is the saved one, and a field that isn't a choice field has no
+	 *   options to price from, so a posted `_vDatas` is dropped.
+	 * Fields of a type another plugin adds are passed to the prad_normalize_field_selection filter.
+	 *
+	 * @param array       $field       The field's posted data.
+	 * @param object|null $addon_field The field's saved definition.
+	 * @return array The field's data.
+	 */
+	private function normalize_field_selection( array $field, $addon_field ) {
+		$saved_type = is_object( $addon_field ) && isset( $addon_field->type ) && is_string( $addon_field->type ) ? $addon_field->type : '';
+
+		if ( ! SelectionValidator::is_free_type( $saved_type ) ) {
+			/**
+			 * Filters a posted field whose saved type this plugin doesn't ship, e.g. to check it
+			 * against its saved definition.
+			 *
+			 * @since 1.9.0
+			 *
+			 * @param array       $field       The field's posted data.
+			 * @param object|null $addon_field The field's saved definition, null when it has none.
+			 */
+			$filtered = apply_filters( 'prad_normalize_field_selection', $field, $addon_field );
+			return is_array( $filtered ) ? $filtered : $field;
+		}
+
+		$kind = SelectionValidator::choice_kind( $saved_type );
+		if ( '' === $kind ) {
+			// Only choice fields post `_vDatas`; on any other field it would skip the field's own price.
+			unset( $field['_vDatas'] );
+			return $field;
+		}
+
+		$posted_type = $field['type'] ?? '';
+		$select_like = array( 'select', 'dropdown' );
+		if ( $posted_type !== $saved_type && ! ( in_array( $posted_type, $select_like, true ) && in_array( $saved_type, $select_like, true ) ) ) {
+			$field['type'] = $saved_type;
+		}
+
+		$options        = isset( $addon_field->_options ) ? (array) $addon_field->_options : array();
+		$valid          = SelectionValidator::valid_choice_indexes( $options, $field['_vDatas'] ?? array(), $kind );
+		$posted         = isset( $field['value'] ) && is_array( $field['value'] ) ? array_values( $field['value'] ) : array();
+		$posted_indexes = isset( $field['_vDatas'] ) && is_array( $field['_vDatas'] ) ? array_values( $field['_vDatas'] ) : array();
+
+		$vdatas           = array();
+		$values           = array();
+		$has_label_filter = has_filter( 'prad_addon_blocks_content' );
+		foreach ( $valid as $index => $position ) {
+			$option = (array) $options[ $index ];
+			$chosen = $posted[ $position ] ?? null;
+			$label  = sanitize_textarea_field( isset( $option['value'] ) && is_scalar( $option['value'] ) ? (string) $option['value'] : '' );
+
+			// Another plugin that rewrites the option labels on the product page (a translation plugin,
+			// say) makes the saved label differ from the one shown, so the posted label is kept there.
+			$posted_label = is_array( $chosen ) ? ( $chosen['label'] ?? '' ) : $chosen;
+			if ( $has_label_filter && is_string( $posted_label ) && '' !== $posted_label ) {
+				$label = $posted_label;
+			}
+
+			$vdatas[] = $posted_indexes[ $position ]; // As posted, so a saved cart item keeps the same data.
+			if ( is_array( $chosen ) && isset( $chosen['count'] ) ) {
+				// A quantity another plugin adds: it keeps its count, which can't be negative.
+				$chosen['label'] = $label;
+				$chosen['count'] = is_numeric( $chosen['count'] ) ? max( 0, $chosen['count'] + 0 ) : 1;
+				$values[]        = $chosen;
+			} else {
+				$values[] = $label;
+			}
+		}
+
+		$field['_vDatas'] = $vdatas;
+		$field['value']   = $values;
+
+		return $field;
 	}
 
 	/**
@@ -423,7 +537,7 @@ class PriceHandler {
 		}
 		switch ( $p_type ) {
 			case 'per_char':
-				return mb_strlen( $value ) * floatval( $cost );
+				return product_addons()->strlen( $value ) * floatval( $cost );
 			case 'percentage':
 				return ( floatval( $price_product ) * floatval( $cost ) ) / 100;
 			case 'no_cost':
@@ -476,7 +590,13 @@ class PriceHandler {
 		$dynamic_variables = array( 'product_price' => $price_product );
 
 		foreach ( $prad_cart_item_selection as $f_key => $f_value ) {
-			if ( ! isset( $f_value['type'] ) ) {
+			if ( ! is_array( $f_value ) || ! isset( $f_value['type'] ) ) {
+				continue;
+			}
+			// A variable comes from a number, range or dropdown field; the posted type can't say otherwise.
+			$saved_field = $this->get_addon_field_by_blockid( $merged_content, $f_key );
+			$saved_type  = is_object( $saved_field ) && isset( $saved_field->type ) ? $saved_field->type : '';
+			if ( SelectionValidator::is_free_type( $saved_type ) && ! in_array( $saved_type, array( 'number', 'range', 'select', 'dropdown' ), true ) ) {
 				continue;
 			}
 			if ( 'number' === $f_value['type'] || 'range' === $f_value['type'] ) {
@@ -548,7 +668,7 @@ class PriceHandler {
 
 		return array(
 			'prad_additional' => array(
-				'type'                => $field['type'] ? $field['type'] : '',
+				'type'                => ! empty( $field['type'] ) ? $field['type'] : '',
 				'field_raw'           => $field,
 				'opt_price'           => $opt_price,
 				'opt_price_with_html' => $price_html,

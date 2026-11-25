@@ -9,6 +9,7 @@
 namespace PRAD\Includes\Blocks;
 
 use PRAD\Includes\Blocks\Renderers\Block_Renderer;
+use PRAD\Includes\Common\CSS_Generator;
 use PRAD\Includes\Services\Product_Blocks_Service;
 use PRAD\Includes\Xpo;
 
@@ -48,7 +49,6 @@ class Render_Product_Fields {
 	 */
 	private function init_hooks(): void {
 		add_action( 'woocommerce_before_add_to_cart_button', array( $this, 'before_add_to_cart_button' ), 100 );
-		add_filter( 'woocommerce_product_get_gallery_image_ids', array( $this, 'prad_add_custom_gallery_image' ), 99, 2 );
 	}
 
 	/**
@@ -77,7 +77,11 @@ class Render_Product_Fields {
 
 		// Render the complete addon wrapper. The pieces are escaped as they are built, but
 		// the HTML is run through the shared allow-list again at the point of output.
+		// Content fields keep their inline rgb() highlight colors.
+		$prad_functions = product_addons();
+		add_filter( 'safecss_filter_attr_allow_css', array( $prad_functions, 'allow_rgb_css' ), 10, 2 );
 		echo wp_kses( $this->render_addon_wrapper( $product, $blocks_data ), apply_filters( 'prad_allowed_html_tags', array() ) );
+		remove_filter( 'safecss_filter_attr_allow_css', array( $prad_functions, 'allow_rgb_css' ), 10 );
 	}
 
 	/**
@@ -89,7 +93,7 @@ class Render_Product_Fields {
 	 */
 	private function render_addon_wrapper( $product, array $blocks_data ): string {
 		$product_id             = $product->get_id();
-		$prad_new_style_enabled = get_option( 'prad_global_style_thematic_css', '' );
+		$prad_new_style_enabled = CSS_Generator::uses_thematic_style();
 		$html                   = '<div class="prad-addons-wrapper prad-loading' . ( $prad_new_style_enabled ? ' prad-thematic-style' : '' ) . '">';
 		$html                  .= '<div class="prad-loader"></div>';
 
@@ -115,6 +119,20 @@ class Render_Product_Fields {
 
 			// Render addon blocks.
 			$html .= $this->renderer->render_blocks( $addon_blocks, $product_id );
+
+			/**
+			 * Filters extra markup added after an option set's fields, e.g. data an extension's
+			 * script reads for that option set. Empty by default; runs through the same
+			 * wp_kses() allow-list as the fields.
+			 *
+			 * @since 1.8.6
+			 *
+			 * @param string      $html         Markup to add.
+			 * @param \WC_Product $product      The product.
+			 * @param int|string  $addon_id     Option set ID.
+			 * @param array       $addon_blocks The option set's fields.
+			 */
+			$html .= apply_filters( 'prad_after_blocks_html', '', $product, $addon_id, $addon_blocks );
 
 			$html .= '</div>';
 		}
@@ -194,7 +212,6 @@ class Render_Product_Fields {
 
 		// Hidden form fields.
 		$html .= '<input type="hidden" name="prad_selection" id="prad_selection" />';
-		$html .= '<input type="hidden" name="prad_products_selection" id="prad_products_selection" />';
 
 		/**
 		 * Filters extra hidden inputs added to the product form, e.g. data another plugin's
@@ -279,37 +296,5 @@ class Render_Product_Fields {
 	 */
 	public function get_product_blocks( int $product_id ): array {
 		return $this->blocks_service->get_product_blocks_data( $product_id );
-	}
-	/**
-	 * Add custom gallery images for product blocks.
-	 *
-	 * @param array       $gallery_image_ids Gallery image IDs.
-	 * @param \WC_Product $product Product object.
-	 * @return array Modified gallery image IDs.
-	 */
-	public function prad_add_custom_gallery_image( $gallery_image_ids, $product ) {
-		if ( is_product() ) {
-			$published_options = $this->blocks_service->get_product_blocks_data( $product->get_id() );
-			if ( empty( $published_options['published_ids'] ) ) {
-				return $gallery_image_ids;
-			}
-
-			$image_data = get_option( 'prad_product_image_update_data', array() );
-			if ( empty( $image_data ) ) {
-				return $gallery_image_ids;
-			}
-
-			$custom_image_id = array();
-			foreach ( $image_data as $k => $ids ) {
-				if ( in_array( (string) $k, array_map( 'strval', $published_options['published_ids'] ), true ) ) {
-					$custom_image_id = array_merge( $custom_image_id, $ids );
-				}
-			}
-
-			$gallery_image_ids = array_values( array_unique( array_merge( $gallery_image_ids, $custom_image_id ) ) );
-
-		}
-
-		return $gallery_image_ids;
 	}
 }

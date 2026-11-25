@@ -65,9 +65,33 @@ class Functions {
 	 * @return void
 	 */
 	public function enqueue_script( $handle, $script_name, $args = true ) {
-		$script_path = PRAD_URL . 'assets/js/' . $script_name . '.js';
-		$assets      = $this->get_script_asset( $script_path );
-		wp_enqueue_script( $handle, $script_path, $assets['dependencies'], $assets['version'], $args );
+		// get_script_asset() reads the sibling .asset.php from disk, so it needs the path inside the
+		// plugin. Handing it the URL finds no file and drops every dependency the build declares.
+		$relative_path = 'assets/js/' . $script_name . '.js';
+		$assets        = $this->get_script_asset( $relative_path );
+		wp_enqueue_script( $handle, PRAD_URL . $relative_path, $assets['dependencies'], $assets['version'], $args );
+	}
+
+	/**
+	 * Count the characters in a string.
+	 *
+	 * The mbstring extension is optional and some hosts leave it out, so mb_strlen() is only used
+	 * when it exists. Without it the characters are counted as UTF-8 code points,
+	 * which is what mb_strlen() does for the site's charset.
+	 *
+	 * @since 1.9.1
+	 *
+	 * @param mixed $value The text to measure.
+	 * @return int Number of characters.
+	 */
+	public function strlen( $value ) {
+		$value = (string) $value;
+		if ( function_exists( 'mb_strlen' ) ) {
+			return mb_strlen( $value, 'UTF-8' );
+		}
+
+		$count = preg_match_all( '/./us', $value );
+		return false === $count ? strlen( $value ) : $count;
 	}
 
 	/**
@@ -269,7 +293,7 @@ class Functions {
 	 * @since 1.6.17
 	 *
 	 * @param string $term     The search term.
-	 * @param string $taxonomy The taxonomy to filter by (product_cat, product_tag, product_brand).
+	 * @param string $taxonomy The taxonomy to filter by (e.g. product_cat).
 	 * @param array  $term_ids Term IDs within that taxonomy to restrict results to.
 	 * @param int    $limit    The number of products to return.
 	 *
@@ -348,20 +372,21 @@ class Functions {
 	/**
 	 * Renders and enqueues inline CSS for a specific addon post.
 	 *
-	 * Retrieves the custom CSS stored in the post meta with key 'prad_addons_css'
-	 * for the given post ID. If CSS is found, it registers a dummy style handle,
-	 * enqueues it, and adds the CSS inline using `wp_add_inline_style`.
+	 * The CSS is generated on the server from the option set's saved blocks (see CSS_Generator).
+	 * The text previously stored in the 'prad_addons_css' meta is no longer read. If CSS is
+	 * generated, it registers a dummy style handle, enqueues it, and adds the CSS inline using
+	 * `wp_add_inline_style`.
 	 *
-	 * @param int   $id   The post ID from which to retrieve and render the addon CSS.
+	 * @param int   $id   The post ID from which to render the addon CSS.
 	 * @param mixed $type The context in which to render the CSS (e.g., 'print' for printing).
 	 */
 	public function render_addon_css( $id, $type = '' ) {
-		$prad_addons_css = get_post_meta( $id, 'prad_addons_css', true );
+		$prad_addons_css = CSS_Generator::post_css( (int) $id );
 		if ( $prad_addons_css ) {
 			$handle = 'prad-addons-css-' . $id;
 			wp_register_style( $handle, false ); // phpcs:ignore
 			wp_enqueue_style( $handle );
-			wp_add_inline_style( $handle, wp_strip_all_tags( $prad_addons_css ) );
+			wp_add_inline_style( $handle, $prad_addons_css );
 
 			// AJAX/REST responses never reach wp_footer(), so print the style straight away.
 			// esc_html() is not usable here: <style> is raw text, so &gt; and &quot; would reach the CSS parser as-is.
@@ -400,7 +425,7 @@ class Functions {
 			switch ( $key ) {
 				case 'previewContent':
 				case 'popupContent':
-					return wp_kses_post( $params );
+					return $this->sanitize_rich_content( $params );
 				case 'img':
 				case 'src':
 				case 'url':
@@ -417,6 +442,41 @@ class Functions {
 		}
 
 		return null;
+	}
+
+	/**
+	 * Sanitize rich content from the editor.
+	 *
+	 * @param string $html Raw HTML.
+	 *
+	 * @return string The sanitized HTML.
+	 */
+	private function sanitize_rich_content( $html ) {
+		add_filter( 'safecss_filter_attr_allow_css', array( $this, 'allow_rgb_css' ), 10, 2 );
+		$clean = wp_kses_post( $html );
+		remove_filter( 'safecss_filter_attr_allow_css', array( $this, 'allow_rgb_css' ), 10 );
+
+		return $clean;
+	}
+
+	/**
+	 * Accept plain rgb() and rgba() colors in inline styles.
+	 *
+	 * Browsers write a highlight color as "background-color: rgb(r, g, b)", and
+	 * wp_kses() drops any CSS value with a parenthesis other than calc() and
+	 * similar functions, so the color would be lost. Hooked only around the calls
+	 * that sanitize or print editor content.
+	 *
+	 * @param bool   $allow_css       Whether WordPress accepts the declaration.
+	 * @param string $css_test_string The CSS declaration.
+	 *
+	 * @return bool
+	 */
+	public function allow_rgb_css( $allow_css, $css_test_string ) {
+		if ( $allow_css ) {
+			return $allow_css;
+		}
+		return (bool) preg_match( '/^[a-z-]*color\s*:\s*rgba?\(\s*\d{1,3}\s*,\s*\d{1,3}\s*,\s*\d{1,3}\s*(,\s*[\d.]+\s*)?\)$/i', trim( $css_test_string ) );
 	}
 
 	/**
@@ -646,13 +706,12 @@ class Functions {
 	 * Generates a UTM link with specified parameters and configuration.
 	 *
 	 * This method constructs a URL with UTM parameters for tracking purposes,
-	 * optionally including affiliate and hash values, and supports custom UTM configurations.
+	 * optionally including a hash value, and supports custom UTM configurations.
 	 *
 	 * @param array $params {
 	 *     Array of parameters for generating the UTM link.
 	 *     @type string $url        Base URL to append UTM parameters to.
 	 *     @type string $utmKey     Key to select default UTM configuration.
-	 *     @type string $affiliate  Affiliate ID to append as 'ref'.
 	 *     @type string $hash       Hash fragment to append to the URL.
 	 *     @type array  $config     Custom UTM configuration array.
 	 * }
@@ -696,7 +755,6 @@ class Functions {
 		// Step 1: Get parameters.
 		$base_url      = $params['url'] ?? 'https://www.wpxpo.com/product/wowaddons/';
 		$utm_key       = $params['utmKey'] ?? null;
-		$affiliate     = $params['affiliate'] ?? apply_filters( 'prad_affiliate_id', '' );
 		$hash          = $params['hash'] ?? '';
 		$custom_config = $params['config'] ?? null;
 
@@ -724,11 +782,6 @@ class Functions {
 					'utm_campaign' => $utm_config['campaign'],
 				)
 			);
-		}
-
-		// Step 6: Add affiliate if present.
-		if ( $affiliate ) {
-			$query['ref'] = $affiliate;
 		}
 
 		// Step 7: Reconstruct URL.
@@ -775,6 +828,9 @@ class Functions {
 			wp_mkdir_p( $from_dir );
 		}
 
+		$this->prevent_upload_dir_listing( $to_dir );
+		$this->secure_upload_dir( $to_dir );
+
 		$processed = array();
 
 		foreach ( $src_files as $src ) {
@@ -819,6 +875,78 @@ class Functions {
 		}
 
 		return $processed;
+	}
+
+	/**
+	 * Put an empty index.php in an upload folder and in prad_option_files/, so a server
+	 * that lists directories can't show the customers' uploaded files.
+	 *
+	 * Only writes a file that is missing; safe to call on every upload.
+	 *
+	 * @param string $dir_path Absolute path of a folder under uploads/prad_option_files/.
+	 * @return void
+	 */
+	public function prevent_upload_dir_listing( $dir_path ) {
+		$upload_dir = wp_upload_dir();
+		$folders    = array(
+			trailingslashit( $upload_dir['basedir'] ) . 'prad_option_files',
+			untrailingslashit( $dir_path ),
+		);
+
+		foreach ( array_unique( $folders ) as $folder ) {
+			$index = $folder . '/index.php';
+			if ( is_dir( $folder ) && ! file_exists( $index ) ) {
+				file_put_contents( $index, "<?php\n// Silence is golden.\n" ); // phpcs:ignore WordPress.WP.AlternativeFunctions.file_system_operations_file_put_contents -- Same direct write as the .htaccess next to it; WP_Filesystem may need credentials on a front-end request.
+			}
+		}
+	}
+
+	/**
+	 * Write a .htaccess to an upload folder with baseline hardening.
+	 *
+	 * Stops browsers from sniffing a file into a different
+	 * content type, asks search engines not to index the files, and denies execution of any
+	 * PHP-family file that might end up in the folder. jpg/jpeg/png uploads never legitimately
+	 * need to run as PHP, so this is hardcoded and not tied to any filter.
+	 *
+	 * Writes the file when it is missing or was written by an earlier version of this plugin;
+	 * safe to call on every upload.
+	 *
+	 * @since 1.9.0
+	 *
+	 * @param string $dir_path Absolute path of a folder under uploads/prad_option_files/.
+	 * @return void
+	 */
+	public function secure_upload_dir( $dir_path ) {
+		$marker   = '# WowAddons upload protection v2';
+		$htaccess = trailingslashit( $dir_path ) . '.htaccess';
+
+		if ( ! is_dir( $dir_path ) ) {
+			return;
+		}
+		if ( file_exists( $htaccess ) ) {
+			$lines = file( $htaccess, FILE_IGNORE_NEW_LINES );
+			if ( is_array( $lines ) && isset( $lines[0] ) && $marker === $lines[0] ) {
+				return;
+			}
+		}
+
+		$rules  = $marker . "\n";
+		$rules .= "<IfModule mod_headers.c>\n";
+		$rules .= "  Header set X-Content-Type-Options \"nosniff\"\n";
+		$rules .= "  Header set X-Robots-Tag \"noindex, noarchive\"\n";
+		$rules .= "</IfModule>\n";
+		$rules .= "<FilesMatch \"\\.(?:php|phtml|php\\d|pht|phar)$\">\n";
+		$rules .= "  <IfModule mod_authz_core.c>\n";
+		$rules .= "    Require all denied\n";
+		$rules .= "  </IfModule>\n";
+		$rules .= "  <IfModule !mod_authz_core.c>\n";
+		$rules .= "    Order allow,deny\n";
+		$rules .= "    Deny from all\n";
+		$rules .= "  </IfModule>\n";
+		$rules .= "</FilesMatch>\n";
+
+		file_put_contents( $htaccess, $rules ); // phpcs:ignore WordPress.WP.AlternativeFunctions.file_system_operations_file_put_contents -- Same direct write as index.php above; WP_Filesystem may need credentials on a front-end request.
 	}
 
 	/**

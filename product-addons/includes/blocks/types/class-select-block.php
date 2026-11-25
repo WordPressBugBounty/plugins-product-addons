@@ -34,7 +34,7 @@ class Select_Block extends Abstract_Block {
 	 * @return string
 	 */
 	public function render(): string {
-		$options = $this->get_field_options( true );
+		$options = $this->get_field_options();
 
 		if ( empty( $options ) ) {
 			return '';
@@ -133,7 +133,7 @@ class Select_Block extends Abstract_Block {
 			);
 
 			$html .= sprintf( '<div %s>', $this->build_attributes( $option_attributes ) );
-			$html .= '<div class="prad-d-flex prad-item-center prad-gap-8">';
+			$html .= sprintf( '<div class="prad-d-flex prad-item-%s prad-gap-8">', esc_attr( $this->get_item_align( $item ) ) );
 
 			// Option content.
 			$html .= '<div class="prad-block-content prad-d-flex prad-item-center">';

@@ -26,6 +26,12 @@ abstract class Abstract_Campaign_Notice implements Notice_Type {
 	const DISMISS_PREFIX = 'prad_get_pro_notice_';
 
 	/**
+	 * Nonce action of the close link. Its own action, so the nonce the product page prints
+	 * for visitors can't dismiss anything.
+	 */
+	const DISMISS_NONCE = 'prad-dismiss-notice';
+
+	/**
 	 * Names the template in views/. Set by each subclass.
 	 */
 	const VIEW = '';
@@ -102,7 +108,7 @@ abstract class Abstract_Campaign_Notice implements Notice_Type {
 	 * @return bool
 	 */
 	public function is_running() {
-		$now = time();
+		$now   = time();
 		$start = is_string( $this->args['start'] ) ? strtotime( $this->args['start'] ) : false;
 		$end   = is_string( $this->args['end'] ) ? strtotime( $this->args['end'] ) : false;
 		if ( false === $start || false === $end ) {
@@ -129,7 +135,7 @@ abstract class Abstract_Campaign_Notice implements Notice_Type {
 	 * @return bool
 	 */
 	protected function is_dismissed() {
-		return 'off' === Xpo::get_transient_without_cache( self::DISMISS_PREFIX . $this->get_key() );
+		return 'off' === get_transient( Xpo::prefix_transient_name( self::DISMISS_PREFIX . $this->get_key() ) );
 	}
 
 	/**
@@ -147,14 +153,21 @@ abstract class Abstract_Campaign_Notice implements Notice_Type {
 	 * @return string Unescaped URL.
 	 */
 	public function get_dismiss_url() {
-		$query_args = array(
-			'prad_notice' => $this->get_key(),
-			'wpnonce'     => wp_create_nonce( 'prad-nonce' ),
+		return add_query_arg(
+			array(
+				'prad_notice' => $this->get_key(),
+				'wpnonce'     => wp_create_nonce( self::DISMISS_NONCE ),
+			)
 		);
-		if ( ! empty( $this->args['repeat_interval'] ) ) {
-			$query_args['prad_interval'] = $this->args['repeat_interval'];
-		}
-		return add_query_arg( $query_args );
+	}
+
+	/**
+	 * Hide this campaign, for good or for its `repeat_interval`.
+	 *
+	 * @return void
+	 */
+	public function dismiss() {
+		set_transient( Xpo::prefix_transient_name( self::DISMISS_PREFIX . $this->get_key() ), 'off', absint( $this->args['repeat_interval'] ) );
 	}
 
 	/**

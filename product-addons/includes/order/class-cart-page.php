@@ -41,7 +41,6 @@ class CartPage {
 		add_filter( 'woocommerce_add_cart_item_data', array( $this, 'save_custom_meta_to_cart' ), 10, 4 );
 		add_filter( 'woocommerce_get_item_data', array( $this, 'display_custom_meta_in_cart' ), 10, 2 );
 		add_action( 'woocommerce_before_calculate_totals', array( $this, 'woocommerce_before_calculate_totals' ), 999999, 1 );
-		add_action( 'woocommerce_add_to_cart', array( $this, 'prad_add_option_product_to_cart' ), 10, 6 );
 
 		add_action( 'woocommerce_before_mini_cart', array( $this, 'prad_mini_cart_calculation' ), 1 );
 		add_filter( 'woocommerce_add_to_cart_validation', array( $this, 'prad_validate_before_add_to_cart' ), 10, 2 );
@@ -82,33 +81,6 @@ class CartPage {
 		}
 
 		WC()->cart->calculate_totals();
-	}
-
-	/**
-	 * Handles additional logic when a product is added to the WooCommerce cart.
-	 *
-	 * This function is triggered after a product is successfully added to the cart. It can be used to
-	 * perform follow-up actions such as logging, adding related products, modifying session data,
-	 * or handling custom cart behavior based on metadata passed during the add-to-cart process.
-	 *
-	 * @param string $cart_item_key   Unique key for the added cart item.
-	 * @param int    $product_id      ID of the product being added to the cart.
-	 * @param int    $quantity        Quantity of the product being added.
-	 * @param int    $variation_id    ID of the variation (if applicable).
-	 * @param array  $variation       Array of variation attributes for the product.
-	 * @param array  $cart_item_data  Additional data passed during the add-to-cart process.
-	 */
-	public function prad_add_option_product_to_cart( $cart_item_key, $product_id, $quantity, $variation_id, $variation, $cart_item_data ) {
-		$prad_products_selection = isset( $cart_item_data['prad_products_selection'] ) ? $cart_item_data['prad_products_selection'] : array();
-		if ( is_array( $prad_products_selection ) ) {
-			foreach ( $prad_products_selection as $item ) {
-				$_id    = isset( $item['id'] ) ? (int) $item['id'] : '';
-				$_count = isset( $item['count'] ) ? (int) $item['count'] : 1;
-				if ( $_id ) {
-					WC()->cart->add_to_cart( $_id, $_count );
-				}
-			}
-		}
 	}
 
 	/**
@@ -184,13 +156,11 @@ class CartPage {
 	 * @return object
 	 */
 	public function save_custom_meta_to_cart( $cart_item_data, $product_id, $variation_id ) {
-		$prad_selection          = $this->parse_prad_selection();
-		$option_ids              = isset( $_POST['prad_option_published_ids'] ) ? $this->sanitize_option_ids( sanitize_text_field( wp_unslash( $_POST['prad_option_published_ids'] ) ), $product_id ) : array(); // phpcs:ignore WordPress.Security.NonceVerification.Missing
-		$prad_products_selection = $this->get_posted_json( 'prad_products_selection', array( $this, 'sanitize_products_selection' ) );
+		$prad_selection = $this->parse_prad_selection();
+		$option_ids     = isset( $_POST['prad_option_published_ids'] ) ? $this->sanitize_option_ids( sanitize_text_field( wp_unslash( $_POST['prad_option_published_ids'] ) ), $product_id ) : array(); // phpcs:ignore WordPress.Security.NonceVerification.Missing
 
 		$_POST['prad_selection']            = '';
 		$_POST['prad_option_published_ids'] = '';
-		$_POST['prad_products_selection']   = '';
 
 		if ( ! empty( $option_ids ) ) {
 			foreach ( $option_ids as $id ) {
@@ -201,7 +171,6 @@ class CartPage {
 			$data = $this->price_handler->calculate_option_price( $prad_selection, $product_id, $option_ids, ! empty( $variation_id ) ? $variation_id : '', isset( $_POST['quantity'] ) ? absint( wp_unslash( $_POST['quantity'] ) ) : 1 ); // phpcs:ignore WordPress.Security.NonceVerification
 
 			$cart_item_data['prad_selection']            = $data; // This will be used in checkout order create and others order area.
-			$cart_item_data['prad_products_selection']   = $prad_products_selection;
 			$cart_item_data['prad_selection_base_price'] = apply_filters(
 				'prad_cart_checkout_page_price',
 				! empty( $variation_id ) ? $variation_id : $product_id
@@ -292,21 +261,27 @@ class CartPage {
 			return $passed;
 		}
 
-		$required_fields = $this->collect_required_fields( $blocks_data );
-
-		if ( empty( $required_fields ) ) {
-			return $passed;
-		}
-
 		$prad_selection = $this->parse_prad_selection();
+		// A required field this plugin can't show (e.g. a removed type while Pro is not active) can never be filled in.
+		$required_fields = SelectionValidator::fillable_required_fields( $this->collect_required_fields( $blocks_data ), $blocks_data );
 
-		$validate = $this->validate_required_fields( $required_fields, $prad_selection, $passed );
+		if ( ! empty( $required_fields ) ) {
+			$passed = $this->validate_required_fields( $required_fields, $prad_selection, $passed, $blocks_data );
 
-		if ( ! $validate ) {
-			wc_add_notice( __( 'Please fill in all required fields.', 'product-addons' ), 'error' );
+			if ( ! $passed ) {
+				wc_add_notice( __( 'Please fill in all required fields.', 'product-addons' ), 'error' );
+				return false;
+			}
 		}
 
-		return $validate;
+		// Whatever the field settings, the posted choices and numbers must match the saved option set.
+		$error = SelectionValidator::validate( $prad_selection, $blocks_data );
+		if ( '' !== $error ) {
+			wc_add_notice( $error, 'error' );
+			return false;
+		}
+
+		return $passed;
 	}
 
 	/**
@@ -442,38 +417,15 @@ class CartPage {
 	}
 
 	/**
-	 * Sanitize the add-on products chosen in a Products field.
-	 *
-	 * Keeps only entries with a positive product ID and a quantity of at least 1.
-	 *
-	 * @param array $items Decoded list of { id, count } entries.
-	 * @return array
-	 */
-	private function sanitize_products_selection( $items ) {
-		$clean = array();
-		foreach ( $items as $item ) {
-			$product_id = is_array( $item ) && isset( $item['id'] ) && is_scalar( $item['id'] ) ? absint( $item['id'] ) : 0;
-			if ( ! $product_id ) {
-				continue;
-			}
-			$count   = isset( $item['count'] ) && is_scalar( $item['count'] ) ? absint( $item['count'] ) : 1;
-			$clean[] = array(
-				'id'    => $product_id,
-				'count' => max( 1, $count ),
-			);
-		}
-		return $clean;
-	}
-
-	/**
 	 * Validates required fields.
 	 *
 	 * @param array $required_fields The array of required fields.
 	 * @param array $prad_selection The selected product addons.
 	 * @param bool  $passed Whether validation has passed so far.
+	 * @param array $blocks_data The blocks data array.
 	 * @return bool True if all required fields are filled, false otherwise.
 	 */
-	private function validate_required_fields( $required_fields, $prad_selection, $passed ) {
+	private function validate_required_fields( $required_fields, $prad_selection, $passed, $blocks_data = array() ) {
 		if ( empty( $prad_selection ) ) {
 			return false;
 		}
@@ -488,9 +440,17 @@ class CartPage {
 		 * @param array $prad_selection The submitted selection.
 		 */
 		$submitted_ids = array_unique( (array) apply_filters( 'prad_submitted_field_ids', array_keys( $prad_selection ), $prad_selection ) );
+		$blocks_index  = SelectionValidator::index_blocks( $blocks_data );
 
 		foreach ( $required_fields as $field ) {
 			if ( ! in_array( $field['block_id'], $submitted_ids, true ) ) {
+				return false;
+			}
+
+			// A field that is posted must hold a value too. One only added by the filter above is that plugin's to check.
+			if ( array_key_exists( $field['block_id'], $prad_selection )
+				&& SelectionValidator::is_entry_blank( $prad_selection[ $field['block_id'] ], $blocks_index[ $field['block_id'] ] ?? array() )
+			) {
 				return false;
 			}
 		}

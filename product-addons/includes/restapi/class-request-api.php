@@ -9,6 +9,7 @@
 namespace PRAD\Includes\Restapi;
 
 use PRAD\Includes\Analytics;
+use PRAD\Includes\Common\Hooks;
 use PRAD\Includes\Xpo;
 use WP_REST_Response;
 use WC_Data_Store;
@@ -28,6 +29,7 @@ class RequestApi {
 	 */
 	public function __construct() {
 		add_action( 'rest_api_init', array( $this, 'register_route' ) );
+		Request_Guard::register_route_filter();
 	}
 
 	/**
@@ -115,18 +117,6 @@ class RequestApi {
 				'callback'            => array( $this, 'assign_search_callback' ),
 				'permission_callback' => array( $this, 'prad_get_view_only_permissions' ),
 			),
-			array(
-				'endpoint'            => 'product_search',
-				'methods'             => 'POST',
-				'callback'            => array( $this, 'get_product_search_callback' ),
-				'permission_callback' => array( $this, 'prad_get_view_only_permissions' ),
-			),
-			array(
-				'endpoint'            => 'products_details',
-				'methods'             => 'POST',
-				'callback'            => array( $this, 'get_products_details_callback' ),
-				'permission_callback' => array( $this, 'prad_get_view_only_permissions' ),
-			),
 			// Get Assign Data.
 			array(
 				'endpoint'            => 'get_assign',
@@ -170,26 +160,11 @@ class RequestApi {
 				'callback'            => array( $this, 'set_settings_callback' ),
 				'permission_callback' => array( $this, 'prad_get_admin_permissions' ),
 			),
-			// Product Image Compatibility.
-			array(
-				'endpoint'            => 'product_image',
-				'methods'             => 'POST',
-				'callback'            => array( $this, 'product_image_callback' ),
-				'permission_callback' => array( $this, 'prad_get_admin_permissions' ),
-			),
 			array(
 				'endpoint'            => 'product_link',
 				'methods'             => 'POST',
 				'callback'            => array( $this, 'get_product_link_callback' ),
 				'permission_callback' => array( $this, 'prad_get_view_only_permissions' ),
-			),
-
-			// Dismiss the builder onboarding tour.
-			array(
-				'endpoint'            => 'dismiss_tour',
-				'methods'             => 'POST',
-				'callback'            => array( $this, 'dismiss_tour_callback' ),
-				'permission_callback' => array( $this, 'prad_get_admin_permissions' ),
 			),
 		);
 
@@ -267,7 +242,7 @@ class RequestApi {
 			'id'      => $post->ID,
 			'title'   => $post->post_title,
 			'status'  => $post->post_status,
-			'content' => get_post_meta( $id, 'prad_addons_blocks', true ),
+			'content' => $this->get_option_set_blocks( $id ),
 			'error'   => json_last_error_msg(),
 		);
 
@@ -281,6 +256,42 @@ class RequestApi {
 		);
 	}
 
+	/**
+	 * Returns the saved blocks of an option set.
+	 *
+	 * When the stored value can't be unserialized (a string length no longer matches after a
+	 * migration or an emoji change), the lengths are recalculated and the blocks are read again.
+	 *
+	 * @since 1.0.0
+	 *
+	 * @param int $id The option set ID.
+	 * @return mixed The blocks, or false when they can't be read.
+	 */
+	private function get_option_set_blocks( $id ) {
+		$content = get_post_meta( $id, 'prad_addons_blocks', true );
+
+		if ( false !== $content || ! metadata_exists( 'post', $id, 'prad_addons_blocks' ) ) {
+			return $content;
+		}
+
+		global $wpdb;
+		$raw = $wpdb->get_var( $wpdb->prepare( "SELECT meta_value FROM {$wpdb->postmeta} WHERE post_id = %d AND meta_key = 'prad_addons_blocks' LIMIT 1", $id ) ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery
+
+		if ( ! is_string( $raw ) || ! is_serialized( $raw ) ) {
+			return false;
+		}
+
+		$fixed = preg_replace_callback(
+			'/s:\d+:"(.*?)";(?=[a-z]:|\})/s',
+			function ( $m ) {
+				return 's:' . strlen( $m[1] ) . ':"' . $m[1] . '";';
+			},
+			$raw
+		);
+
+		$blocks = is_string( $fixed ) ? @unserialize( $fixed, array( 'allowed_classes' => false ) ) : false; // phpcs:ignore WordPress.PHP.NoSilencedErrors, WordPress.PHP.DiscouragedPHPFunctions.serialize_unserialize
+		return is_array( $blocks ) ? Hooks::decode_emoji( $blocks ) : false;
+	}
 	/**
 	 * Updates or creates option data.
 	 *
@@ -297,8 +308,8 @@ class RequestApi {
 		$status          = isset( $params['status'] ) && 'publish' === $params['status'] ? 'publish' : 'draft';
 		$content         = isset( $params['content'] ) && is_array( $params['content'] ) ? product_addons()->sanitize_rest_params( $params['content'] ) : '';
 		$required_fields = isset( $params['required_fields'] ) && is_array( $params['required_fields'] ) ? product_addons()->sanitize_rest_params( $params['required_fields'] ) : '';
-		$css             = isset( $params['css'] ) && is_string( $params['css'] ) ? sanitize_textarea_field( $params['css'] ) : '';
-		$nonce           = isset( $params['wpnonce'] ) ? sanitize_text_field( $params['wpnonce'] ) : '';
+		// A 'css' parameter sent by older builders is ignored. Styles are generated on the server from the saved settings.
+		$nonce = isset( $params['wpnonce'] ) ? sanitize_text_field( $params['wpnonce'] ) : '';
 
 		if ( ! $nonce || ! wp_verify_nonce( $nonce, 'prad-nonce' ) ) {
 			return new WP_REST_Response(
@@ -336,9 +347,6 @@ class RequestApi {
 			update_post_meta( $id, 'prad_addons_blocks', $content );
 			$required_options = $required_fields ? $required_fields : array();
 			update_post_meta( $id, 'prad_required_options', $required_options );
-			if ( $css ) {
-				update_post_meta( $id, 'prad_addons_css', $css );
-			}
 			do_action( 'prad_handle_cache_on_save' );
 
 			return new WP_REST_Response(
@@ -372,10 +380,6 @@ class RequestApi {
 					),
 					400
 				);
-			}
-
-			if ( $css ) {
-				update_post_meta( $id, 'prad_addons_css', $css );
 			}
 
 			update_post_meta( $id, 'prad_addons_blocks', $content );
@@ -522,12 +526,7 @@ class RequestApi {
 			);
 		}
 
-		$gallery_image_data = get_option( 'prad_product_image_update_data', array() );
 		foreach ( $ids_array as $id ) {
-			if ( isset( $gallery_image_data[ $id ] ) ) {
-				unset( $gallery_image_data[ $id ] );
-			}
-
 			/**
 			 * Fires before deleting a post with a specific ID.
 			 *
@@ -537,8 +536,6 @@ class RequestApi {
 
 			wp_delete_post( $id, true );
 		}
-
-		update_option( 'prad_product_image_update_data', $gallery_image_data );
 
 		return new WP_REST_Response(
 			array(
@@ -630,6 +627,14 @@ class RequestApi {
 		$blocks = $content ? $content : get_post_meta( $id, 'prad_addons_blocks', true );
 		update_post_meta( $new_id, 'prad_addons_blocks', $blocks );
 
+		/**
+		 * Fires after an option set is duplicated, for data kept outside its blocks.
+		 *
+		 * @param int $new_id The copy's ID.
+		 * @param int $id     The original's ID.
+		 */
+		do_action( 'prad_option_set_duplicated', $new_id, $id );
+
 		// Return success response.
 		return new WP_REST_Response(
 			array(
@@ -673,6 +678,14 @@ class RequestApi {
 		$new_id = wp_insert_post( $args );
 		update_option( 'prad_first_option_created', 'yes' );
 		update_post_meta( $new_id, 'prad_addons_blocks', $content );
+
+		/**
+		 * Fires after an option set is imported, for data kept outside its blocks.
+		 *
+		 * @param int   $new_id The new option set's ID.
+		 * @param array $extras What `prad_option_set_export_extras` added to the export file. Not sanitized here: each callback must sanitize the data it stores.
+		 */
+		do_action( 'prad_option_set_imported', $new_id, isset( $params['extras'] ) && is_array( $params['extras'] ) ? $params['extras'] : array() );
 
 		return new WP_REST_Response(
 			array(
@@ -728,7 +741,7 @@ class RequestApi {
 		$id_search_filter = null;
 
 		if ( ! empty( $search ) ) {
-			if ( ctype_digit( $search ) ) {
+			if ( 1 === preg_match( '/^[0-9]+$/', $search ) ) {
 				$id_search_filter = function ( $where ) use ( $search ) {
 					global $wpdb;
 					return $where . $wpdb->prepare( " AND {$wpdb->posts}.ID LIKE %s", '%' . $wpdb->esc_like( $search ) . '%' );
@@ -746,6 +759,7 @@ class RequestApi {
 		}
 		$data       = array();
 		$all_blocks = array();
+		$extras     = array();
 		$page_num   = 0;
 
 		if ( $query->have_posts() ) {
@@ -754,7 +768,15 @@ class RequestApi {
 				$id                = get_the_ID();
 				$blocks            = get_post_meta( $id, 'prad_addons_blocks', true );
 				$all_blocks[ $id ] = $blocks;
-				$data[]            = array(
+
+				/**
+				 * Filters the data kept outside an option set's blocks that its export file carries.
+				 *
+				 * @param array $data The data, keyed by name.
+				 * @param int   $id   The option set ID.
+				 */
+				$extras[ $id ] = apply_filters( 'prad_option_set_export_extras', array(), $id );
+				$data[]        = array(
 					'id'       => $id,
 					'title'    => get_the_title(),
 					'status'   => get_post_status() === 'publish',
@@ -773,6 +795,7 @@ class RequestApi {
 				'page'       => $page_num,
 				'posts'      => $data,
 				'all_blocks' => $all_blocks,
+				'extras'     => (object) $extras,
 			),
 			200
 		);
@@ -829,70 +852,6 @@ class RequestApi {
 			),
 			200
 		);
-	}
-
-	/**
-	 * Searches for products or categories based on the provided keyword and trigger type.
-	 *
-	 * @since 1.0.3
-	 *
-	 * @param \WP_REST_Request $request The REST API request object.
-	 * @return WP_REST_Response Response containing the search results.
-	 */
-	public function get_product_search_callback( \WP_REST_Request $request ) {
-		$params         = $request->get_params();
-		$search_keyword = isset( $params['term'] ) ? sanitize_text_field( $params['term'] ) : '';
-		$limit          = isset( $params['limit'] ) ? absint( $params['limit'] ) : 5;
-		$exclude_ids    = isset( $params['excludes'] ) ? $params['excludes'] : array();
-
-		// Load the product data store.
-		$data_store = WC_Data_Store::load( 'product' );
-
-		$include_ids = array();
-		$limit       = '5';
-		$ids         = $data_store->search_products( $search_keyword, '', false, false, $limit, $include_ids, $exclude_ids );
-		$products    = array();
-
-		foreach ( $ids as $product_id ) {
-			$product = wc_get_product( $product_id );
-
-			if ( $product ) {
-				$datas = array(
-					'id'         => $product_id,
-					'url'        => get_permalink( $product_id ),
-					'value'      => rawurldecode( wp_strip_all_tags( $product->get_name() ) ),
-					'img'        => wp_get_attachment_url( $product->get_image_id() ),
-					'isVariable' => $product->is_type( 'variable' ),
-				);
-
-				if ( $product->is_type( 'variable' ) ) {
-					$available_variations = $product->get_available_variations();
-					$variations_data      = array();
-
-					foreach ( $available_variations as $variation_data ) {
-						$variation_id = $variation_data['variation_id'];
-						$variation    = wc_get_product( $variation_id );
-
-						if ( $variation && $variation->is_purchasable() && $variation->is_in_stock() ) {
-							$variation_formatted = wc_get_formatted_variation( $variation, true, false, true );
-							$variations_data[]   = array(
-								'id'         => $variation_id,
-								'url'        => get_permalink( $variation_id ),
-								'value'      => rawurldecode( wp_strip_all_tags( $variation_formatted ? $variation->get_name() . ' - ' . $variation_formatted : $variation->get_name() ) ),
-								'img'        => wp_get_attachment_url( $variation->get_image_id() ),
-								'attributes' => wc_get_product_variation_attributes( $variation_id ),
-								'regular'    => $variation->get_regular_price( 'edit' ),
-								'sale'       => $variation->get_sale_price( 'edit' ),
-							);
-						}
-					}
-					$datas['variation'] = $variations_data;
-				}
-				$products[] = $datas;
-			}
-		}
-
-		return $products;
 	}
 
 	/**
@@ -1054,77 +1013,6 @@ class RequestApi {
 	}
 
 	/**
-	 * Searches for products or categories based on the provided keyword and trigger type.
-	 *
-	 * @since 1.0.3
-	 *
-	 * @param \WP_REST_Request $request The REST API request object.
-	 * @return WP_REST_Response Response containing the search results.
-	 */
-	public function get_products_details_callback( \WP_REST_Request $request ) {
-		$params = $request->get_params();
-		$items  = isset( $params['items'] ) && is_array( $params['items'] ) ? $params['items'] : array();
-		$output = array();
-
-		foreach ( $items as $item ) {
-			$product_id = isset( $item['id'] ) ? absint( $item['id'] ) : 0;
-
-			if ( ! $product_id ) {
-				continue;
-			}
-
-			$product = wc_get_product( $product_id );
-
-			if ( ! $product ) {
-				continue;
-			}
-
-			$formatted_variation = $product->is_type( 'variable' ) ? '' : wc_get_formatted_variation( $product, true, false, true );
-			$product_value       = $product->get_name() . ( $formatted_variation ? ' - ' . $formatted_variation : '' );
-
-			$data = array(
-				'id'       => $product_id,
-				'editLink' => html_entity_decode( get_edit_post_link( $product_id ) ),
-				'url'      => get_permalink( $product_id ),
-				'value'    => rawurldecode( wp_strip_all_tags( $product_value ) ),
-				'img'      => wp_get_attachment_url( $product->get_image_id() ),
-				'regular'  => $product->get_regular_price( 'edit' ),
-				'sale'     => $product->get_sale_price( 'edit' ),
-			);
-
-			if ( $product->is_type( 'variable' ) ) {
-				$variation_ids_input  = isset( $item['variation'] ) && is_array( $item['variation'] ) ? array_map( 'absint', $item['variation'] ) : array();
-				$available_variations = $product->get_available_variations();
-				$variations_data      = array();
-
-				foreach ( $available_variations as $variation_data ) {
-					$variation_id = $variation_data['variation_id'];
-					$variation    = wc_get_product( $variation_id );
-
-					if ( $variation && $variation->is_purchasable() && $variation->is_in_stock() ) {
-						$variation_formatted = wc_get_formatted_variation( $variation, true, false, true );
-						$variations_data[]   = array(
-							'id'         => $variation_id,
-							'url'        => get_permalink( $variation_id ),
-							'value'      => rawurldecode( wp_strip_all_tags( $variation_formatted ? $variation->get_name() . ' - ' . $variation_formatted : $variation->get_name() ) ),
-							'img'        => wp_get_attachment_url( $variation->get_image_id() ),
-							'attributes' => wc_get_product_variation_attributes( $variation_id ),
-							'regular'    => $variation->get_regular_price( 'edit' ),
-							'sale'       => $variation->get_sale_price( 'edit' ),
-							'enable'     => in_array( $variation_id, $variation_ids_input, true ),
-						);
-					}
-				}
-				$data['variation'] = $variations_data;
-			}
-
-			$output[] = $data;
-		}
-
-		return $output;
-	}
-
-	/**
 	 * Retrieves assigned product data based on the provided option ID.
 	 *
 	 * @since 1.0.0
@@ -1168,10 +1056,9 @@ class RequestApi {
 	 * @return \WP_REST_Response The REST response containing the success message or an error response.
 	 */
 	public function set_assign_product_callback( \WP_REST_Request $request ) {
-		$params        = $request->get_params();
-		$option_id     = $this->get_option_set_id( ! empty( $params['option_id'] ) ? sanitize_text_field( $params['option_id'] ) : 0 );
-		$product_image = ! empty( $params['product_image'] ) ? product_addons()->sanitize_rest_params( $params['product_image'] ) : array();
-		$nonce         = isset( $params['wpnonce'] ) ? sanitize_text_field( $params['wpnonce'] ) : '';
+		$params    = $request->get_params();
+		$option_id = $this->get_option_set_id( ! empty( $params['option_id'] ) ? sanitize_text_field( $params['option_id'] ) : 0 );
+		$nonce     = isset( $params['wpnonce'] ) ? sanitize_text_field( $params['wpnonce'] ) : '';
 
 		if ( ! $nonce || ! wp_verify_nonce( $nonce, 'prad-nonce' ) ) {
 			return new WP_REST_Response(
@@ -1212,9 +1099,16 @@ class RequestApi {
 			);
 		}
 
-		$new_image_data               = get_option( 'prad_product_image_update_data', array() );
-		$new_image_data[ $option_id ] = $product_image;
-		update_option( 'prad_product_image_update_data', $new_image_data );
+		/**
+		 * Fires when an option set's assignment is being saved, with everything the builder sent,
+		 * so another plugin can save what its own fields need next to the assignment.
+		 *
+		 * @since 1.9.0
+		 *
+		 * @param int   $option_id The option set ID.
+		 * @param array $params    The request's parameters.
+		 */
+		do_action( 'prad_set_assign_request', $option_id, $params );
 
 		/* First Remove existing assign include / excludes meta */
 		$this->handle_existing_assign_meta( $option_id );
@@ -1226,7 +1120,7 @@ class RequestApi {
 					$meta_inc = json_decode( product_addons()->safe_stripslashes( get_post_meta( $include, 'prad_product_assigned_meta_inc', true ) ), true );
 					$meta_inc = is_array( $meta_inc ) ? $meta_inc : array();
 
-					if ( ! in_array( $option_id, array_map( 'strval', $meta_inc ), true ) ) {
+					if ( ! in_array( (string) $option_id, array_map( 'strval', $meta_inc ), true ) ) {
 						$meta_inc[] = $option_id;
 					}
 					update_post_meta( $include, 'prad_product_assigned_meta_inc', wp_json_encode( $meta_inc ) );
@@ -1238,7 +1132,7 @@ class RequestApi {
 					$meta_inc = json_decode( product_addons()->safe_stripslashes( get_term_meta( $include, 'prad_term_assigned_meta_inc', true ) ), true );
 					$meta_inc = is_array( $meta_inc ) ? $meta_inc : array();
 
-					if ( ! in_array( $option_id, array_map( 'strval', $meta_inc ), true ) ) {
+					if ( ! in_array( (string) $option_id, array_map( 'strval', $meta_inc ), true ) ) {
 						$meta_inc[] = $option_id;
 					}
 					update_term_meta( $include, 'prad_term_assigned_meta_inc', wp_json_encode( $meta_inc ) );
@@ -1248,7 +1142,7 @@ class RequestApi {
 			$option_settings = json_decode( product_addons()->safe_stripslashes( get_option( 'prad_option_assign_all', '[]' ) ), true );
 			$option_settings = is_array( $option_settings ) ? $option_settings : array();
 
-			if ( ! in_array( $option_id, array_map( 'strval', $option_settings ), true ) ) {
+			if ( ! in_array( (string) $option_id, array_map( 'strval', $option_settings ), true ) ) {
 				$option_settings[] = $option_id;
 			}
 			update_option( 'prad_option_assign_all', wp_json_encode( $option_settings ) );
@@ -1260,7 +1154,7 @@ class RequestApi {
 				$meta_exc = json_decode( product_addons()->safe_stripslashes( get_post_meta( $exclude, 'prad_product_assigned_meta_exc', true ) ), true );
 				$meta_exc = is_array( $meta_exc ) ? $meta_exc : array();
 
-				if ( ! in_array( $option_id, array_map( 'strval', $meta_exc ), true ) ) {
+				if ( ! in_array( (string) $option_id, array_map( 'strval', $meta_exc ), true ) ) {
 					$meta_exc[] = $option_id;
 				}
 				update_post_meta( $exclude, 'prad_product_assigned_meta_exc', wp_json_encode( $meta_exc ) );
@@ -1285,10 +1179,9 @@ class RequestApi {
 			array(
 				'success'  => true,
 				'response' => array(
-					'product_image' => $product_image,
-					'option_id'     => $option_id,
-					'message'       => __( 'Option Assigned Updated successfully', 'product-addons' ),
-					'newData'       => json_decode( product_addons()->safe_stripslashes( get_post_meta( $option_id, 'prad_base_assigned_data', true ) ), true ),
+					'option_id' => $option_id,
+					'message'   => __( 'Option Assigned Updated successfully', 'product-addons' ),
+					'newData'   => json_decode( product_addons()->safe_stripslashes( get_post_meta( $option_id, 'prad_base_assigned_data', true ) ), true ),
 				),
 			),
 			200
@@ -1309,8 +1202,8 @@ class RequestApi {
 			$option_settings = json_decode( product_addons()->safe_stripslashes( get_option( 'prad_option_assign_all', '[]' ) ), true );
 			$option_settings = is_array( $option_settings ) ? $option_settings : array();
 
-			if ( in_array( $option_id, array_map( 'strval', $option_settings ), true ) ) {
-				$option_settings = array_diff( $option_settings, array( $option_id ) );
+			if ( in_array( (string) $option_id, array_map( 'strval', $option_settings ), true ) ) {
+				$option_settings = array_values( array_diff( $option_settings, array( $option_id ) ) );
 			}
 			update_option( 'prad_option_assign_all', wp_json_encode( $option_settings ) );
 		} elseif ( isset( $assigned_data['aType'] ) && 'specific_product' === $assigned_data['aType'] ) {
@@ -1319,10 +1212,14 @@ class RequestApi {
 					$meta_inc = json_decode( product_addons()->safe_stripslashes( get_post_meta( $include, 'prad_product_assigned_meta_inc', true ) ), true );
 					$meta_inc = is_array( $meta_inc ) ? $meta_inc : array();
 
-					if ( in_array( $option_id, array_map( 'strval', $meta_inc ), true ) ) {
-						$meta_inc = array_diff( $meta_inc, array( $option_id ) );
+					if ( in_array( (string) $option_id, array_map( 'strval', $meta_inc ), true ) ) {
+						$meta_inc = array_values( array_diff( $meta_inc, array( $option_id ) ) );
 					}
-					update_post_meta( $include, 'prad_product_assigned_meta_inc', wp_json_encode( $meta_inc ) );
+					if ( empty( $meta_inc ) ) {
+						delete_post_meta( $include, 'prad_product_assigned_meta_inc' );
+					} else {
+						update_post_meta( $include, 'prad_product_assigned_meta_inc', wp_json_encode( $meta_inc ) );
+					}
 				}
 			}
 		} elseif ( isset( $assigned_data['aType'] ) && 0 === strpos( (string) $assigned_data['aType'], 'specific_' ) ) {
@@ -1332,8 +1229,8 @@ class RequestApi {
 					$meta_inc = json_decode( product_addons()->safe_stripslashes( get_term_meta( $include, 'prad_term_assigned_meta_inc', true ) ), true );
 					$meta_inc = is_array( $meta_inc ) ? $meta_inc : array();
 
-					if ( in_array( $option_id, array_map( 'strval', $meta_inc ), true ) ) {
-						$meta_inc = array_diff( $meta_inc, array( $option_id ) );
+					if ( in_array( (string) $option_id, array_map( 'strval', $meta_inc ), true ) ) {
+						$meta_inc = array_values( array_diff( $meta_inc, array( $option_id ) ) );
 					}
 					update_term_meta( $include, 'prad_term_assigned_meta_inc', wp_json_encode( $meta_inc ) );
 				}
@@ -1344,10 +1241,14 @@ class RequestApi {
 				$meta_exc = json_decode( product_addons()->safe_stripslashes( get_post_meta( $exclude, 'prad_product_assigned_meta_exc', true ) ), true );
 				$meta_exc = is_array( $meta_exc ) ? $meta_exc : array();
 
-				if ( in_array( $option_id, array_map( 'strval', $meta_exc ), true ) ) {
-					$meta_exc = array_diff( $meta_exc, array( $option_id ) );
+				if ( in_array( (string) $option_id, array_map( 'strval', $meta_exc ), true ) ) {
+					$meta_exc = array_values( array_diff( $meta_exc, array( $option_id ) ) );
 				}
-				update_post_meta( $exclude, 'prad_product_assigned_meta_exc', wp_json_encode( $meta_exc ) );
+				if ( empty( $meta_exc ) ) {
+					delete_post_meta( $exclude, 'prad_product_assigned_meta_exc' );
+				} else {
+					update_post_meta( $exclude, 'prad_product_assigned_meta_exc', wp_json_encode( $meta_exc ) );
+				}
 			}
 		}
 
@@ -1395,10 +1296,10 @@ class RequestApi {
 	 */
 	public function set_global_callback( \WP_REST_Request $request ) {
 		$request_params = $request->get_params();
-		$style          = isset( $request_params['style'] ) ? product_addons()->sanitize_rest_params( $request_params['style'] ) : '';
-		$css            = isset( $request_params['css'] ) ? sanitize_textarea_field( $request_params['css'] ) : '';
-		$is_themetic    = isset( $request_params['isThemetic'] ) ? sanitize_textarea_field( $request_params['isThemetic'] ) : 'no';
-		$nonce          = isset( $request_params['wpnonce'] ) ? sanitize_text_field( $request_params['wpnonce'] ) : '';
+		// A 'css' parameter sent by older builders is ignored. The stylesheet is generated from the saved style.
+		$style       = isset( $request_params['style'] ) ? product_addons()->sanitize_rest_params( $request_params['style'] ) : '';
+		$is_themetic = isset( $request_params['isThemetic'] ) ? sanitize_textarea_field( $request_params['isThemetic'] ) : 'no';
+		$nonce       = isset( $request_params['wpnonce'] ) ? sanitize_text_field( $request_params['wpnonce'] ) : '';
 
 		if ( ! $nonce || ! wp_verify_nonce( $nonce, 'prad-nonce' ) ) {
 			return new WP_REST_Response(
@@ -1414,16 +1315,8 @@ class RequestApi {
 			if ( $style ) {
 				update_option( 'prad_global_style_thematic', $style );
 			}
-			if ( $css ) {
-				update_option( 'prad_global_style_thematic_css', $css );
-			}
-		} else {
-			if ( $style ) {
-				update_option( 'prad_global_style', $style );
-			}
-			if ( $css ) {
-				update_option( 'prad_global_style_css', $css );
-			}
+		} elseif ( $style ) {
+			update_option( 'prad_global_style', $style );
 		}
 
 		return new WP_REST_Response(
@@ -1483,37 +1376,6 @@ class RequestApi {
 			array(
 				'success' => true,
 				'message' => __( 'Settings saved successfully.', 'product-addons' ),
-			),
-			200
-		);
-	}
-
-	/**
-	 * Product Image Compability
-	 *
-	 * @since 1.0.5
-	 *
-	 * @param \WP_REST_Request $request The request object containing the data.
-	 *
-	 * @return \WP_REST_Response The REST response with success or error message.
-	 */
-	public function product_image_callback( \WP_REST_Request $request ) {
-		$request_params = $request->get_params();
-		$product_data   = isset( $request_params['productData'] ) && is_array( $request_params['productData'] ) ? product_addons()->sanitize_rest_params( $request_params['productData'] ) : array();
-
-		$to_return = array();
-		if ( ! empty( $product_data ) && is_array( $product_data ) ) {
-			foreach ( $product_data as $key => $value ) {
-				$id                = function_exists( 'attachment_url_to_postid' ) && $value['src'] ? attachment_url_to_postid( $value['src'] ) : '';
-				$to_return[ $key ] = $id;
-			}
-		}
-
-		return new WP_REST_Response(
-			array(
-				'success'   => true,
-				'message'   => $product_data,
-				'to_return' => $to_return,
 			),
 			200
 		);
@@ -1632,6 +1494,35 @@ class RequestApi {
 			);
 		}
 
+		// Count the file parts before any file is read or stored. The product page sends one file per request.
+		$files_in_request = 0;
+		$multi_file       = false;
+		foreach ( $_FILES as $upload_part ) {
+			if ( is_array( $upload_part['name'] ?? null ) ) {
+				$multi_file        = true;
+				$files_in_request += count( $upload_part['name'] );
+			} else {
+				++$files_in_request;
+			}
+		}
+
+		if ( $multi_file ) {
+			return $this->upload_error_response(
+				new \WP_Error( 'prad_upload_too_many_files', __( 'Please upload only one file at a time.', 'product-addons' ), 400 )
+			);
+		}
+
+		// Option set and product, when the page sends them, must be a published option shown on that product.
+		$option_id  = isset( $_POST['optionId'] ) ? absint( wp_unslash( $_POST['optionId'] ) ) : 0;
+		$product_id = isset( $_POST['productId'] ) ? absint( wp_unslash( $_POST['productId'] ) ) : 0;
+
+		$guard  = new Request_Guard();
+		$access = $guard->check_upload_request( $files_in_request, $this->get_option_set_id( $option_id ), $product_id );
+
+		if ( is_wp_error( $access ) ) {
+			return $this->upload_error_response( $access );
+		}
+
 		$file = $this->get_uploaded_file();
 
 		if ( is_wp_error( $file ) ) {
@@ -1642,6 +1533,12 @@ class RequestApi {
 				),
 				400
 			);
+		}
+
+		$capacity = $guard->check_upload_capacity( (int) $file['size'] );
+
+		if ( is_wp_error( $capacity ) ) {
+			return $this->upload_error_response( $capacity );
 		}
 
 		if ( ! function_exists( 'wp_handle_upload' ) ) {
@@ -1656,8 +1553,9 @@ class RequestApi {
 		$uploaded = wp_handle_upload(
 			$file,
 			array(
-				'test_form' => false,
-				'mimes'     => $this->get_allowed_upload_mime_types(),
+				'test_form'                => false,
+				'mimes'                    => $this->get_allowed_upload_mime_types(),
+				'unique_filename_callback' => array( $this, 'prad_unique_upload_filename' ),
 			)
 		);
 
@@ -1673,13 +1571,21 @@ class RequestApi {
 			);
 		}
 
-		$this->prad_ensure_upload_dir_security( dirname( $uploaded['file'] ) );
+		$guard->record_upload( (int) $file['size'] );
 
+		product_addons()->secure_upload_dir( dirname( $uploaded['file'] ) );
+		product_addons()->prevent_upload_dir_listing( dirname( $uploaded['file'] ) );
+
+		// Only what the product page needs. The server path in $uploaded['file'] stays private.
 		return new WP_REST_Response(
 			array(
 				'success' => true,
 				'data'    => array(
-					'file' => $uploaded,
+					'file' => array(
+						'url'  => $uploaded['url'],
+						'type' => $uploaded['type'],
+						'name' => wp_basename( $uploaded['file'] ),
+					),
 				),
 			),
 			200
@@ -1687,37 +1593,41 @@ class RequestApi {
 	}
 
 	/**
-	 * Write a .htaccess to the upload directory with baseline security hardening.
+	 * Turns a guard or validation error into the REST response the product page reads.
 	 *
-	 * Only creates the file if it does not already exist; safe to call on every
-	 * upload. Sets X-Content-Type-Options to stop browsers from ever sniffing an
-	 * uploaded file into executing as a different content type than declared, and
-	 * denies execution of any PHP-family file that might end up in this directory —
-	 * this is unconditional, hardcoded hardening (not tied to any filter), since
-	 * jpg/jpeg/png uploads never legitimately need to run as PHP.
+	 * The message is shown to the shopper as it is, so it must be safe to display.
 	 *
-	 * @param string $dir_path Absolute filesystem path to the upload directory.
+	 * @param \WP_Error $error Error whose data is the HTTP status, or empty for 400.
+	 * @return WP_REST_Response
 	 */
-	private function prad_ensure_upload_dir_security( $dir_path ) {
-		$htaccess = trailingslashit( $dir_path ) . '.htaccess';
-		if ( file_exists( $htaccess ) ) {
-			return;
-		}
+	private function upload_error_response( \WP_Error $error ) {
+		$status = (int) $error->get_error_data();
 
-		$rules  = "<IfModule mod_headers.c>\n";
-		$rules .= "  Header set X-Content-Type-Options \"nosniff\"\n";
-		$rules .= "</IfModule>\n";
-		$rules .= "<FilesMatch \"\\.(?:php|phtml|php\\d|pht|phar)$\">\n";
-		$rules .= "  <IfModule mod_authz_core.c>\n";
-		$rules .= "    Require all denied\n";
-		$rules .= "  </IfModule>\n";
-		$rules .= "  <IfModule !mod_authz_core.c>\n";
-		$rules .= "    Order allow,deny\n";
-		$rules .= "    Deny from all\n";
-		$rules .= "  </IfModule>\n";
-		$rules .= "</FilesMatch>\n";
+		return new WP_REST_Response(
+			array(
+				'success' => false,
+				'code'    => $error->get_error_code(),
+				'message' => $error->get_error_message(),
+			),
+			$status ? $status : 400
+		);
+	}
 
-		file_put_contents( $htaccess, $rules ); // phpcs:ignore WordPress.WP.AlternativeFunctions
+	/**
+	 * Give an uploaded file a name nobody can guess.
+	 *
+	 * Customers' files are served from public URLs, so the name they chose is not enough to keep
+	 * the file private: a random prefix goes in front of it. The prefix is lowercase, so it
+	 * can't clash on case-insensitive file systems.
+	 *
+	 * @param string $dir  Upload directory path.
+	 * @param string $name File name without its extension.
+	 * @param string $ext  Extension, with its leading dot.
+	 * @return string The new file name.
+	 */
+	public function prad_unique_upload_filename( $dir, $name, $ext ) { // phpcs:ignore Generic.CodeAnalysis.UnusedFunctionParameter.Found -- Signature set by wp_unique_filename().
+		$name = sanitize_file_name( $name );
+		return strtolower( wp_generate_password( 16, false, false ) ) . '-' . ( '' !== $name ? $name : 'file' ) . strtolower( $ext );
 	}
 
 	/**
@@ -1756,27 +1666,67 @@ class RequestApi {
 				403
 			);
 		}
-		$option_id = isset( $request_params['optionId'] ) ? sanitize_text_field( $request_params['optionId'] ) : '';
-		$type      = isset( $request_params['type'] ) ? sanitize_text_field( $request_params['type'] ) : '';
+		$option_id  = isset( $request_params['optionId'] ) ? $this->get_option_set_id( sanitize_text_field( $request_params['optionId'] ) ) : 0;
+		$type       = isset( $request_params['type'] ) ? sanitize_text_field( $request_params['type'] ) : '';
+		$product_id = isset( $request_params['productId'] ) ? absint( $request_params['productId'] ) : 0;
 
-		if ( $option_id && $type ) {
-			do_action( 'prad_update_stats_table_data', $option_id, $type, '' );
+		// This route is public, so it takes only what the product page sends: a view or a click
+		// on a real option set. The other counters are written by the plugin itself.
+		if ( ! $option_id || ! in_array( $type, array( 'impression_count', 'click_count' ), true ) ) {
+			return new WP_REST_Response(
+				array(
+					'success' => false,
+					'message' => __( 'Invalid Analytics data.', 'product-addons' ),
+				),
+				400
+			);
+		}
+
+		// Rate limit, de-duplication and product eligibility are checked in Request_Guard.
+		$status = ( new Request_Guard() )->analytics_event( $option_id, $product_id, $type );
+
+		if ( 'limited' === $status ) {
+			return new WP_REST_Response(
+				array(
+					'success' => false,
+					'code'    => 'prad_analytics_rate_limited',
+					'message' => __( 'Too many requests. Please try again later.', 'product-addons' ),
+				),
+				429
+			);
+		}
+
+		if ( 'ineligible' === $status ) {
+			return new WP_REST_Response(
+				array(
+					'success' => false,
+					'message' => __( 'Invalid Analytics data.', 'product-addons' ),
+				),
+				400
+			);
+		}
+
+		if ( 'duplicate' === $status ) {
 			return new WP_REST_Response(
 				array(
 					'success'   => true,
 					'option_id' => $option_id,
 					'type'      => $type,
-					'message'   => __( 'Analytics data updated.', 'product-addons' ),
+					'message'   => __( 'Analytics data already recorded.', 'product-addons' ),
 				),
 				200
 			);
 		}
+
+		do_action( 'prad_update_stats_table_data', $option_id, $type, '' );
 		return new WP_REST_Response(
 			array(
-				'success' => false,
-				'message' => __( 'Invalid Analytics data.', 'product-addons' ),
+				'success'   => true,
+				'option_id' => $option_id,
+				'type'      => $type,
+				'message'   => __( 'Analytics data updated.', 'product-addons' ),
 			),
-			400
+			200
 		);
 	}
 
@@ -1884,27 +1834,5 @@ class RequestApi {
 		}
 
 		return $data;
-	}
-
-	/**
-	 * Dismiss the builder onboarding tour.
-	 *
-	 * Sets the same flag that creating a first option list sets, so the site
-	 * stops counting as a fresh install. Skipping the tour never creates an
-	 * add-on, so without this the tour would reappear on every page load.
-	 *
-	 * @since v.1.6.17
-	 *
-	 * @return WP_REST_Response
-	 */
-	public function dismiss_tour_callback() {
-		update_option( 'prad_first_option_created', 'yes' );
-
-		return new WP_REST_Response(
-			array(
-				'success' => true,
-			),
-			200
-		);
 	}
 }

@@ -32,7 +32,7 @@ class Radio_Block extends Abstract_Block {
 	 * @return string
 	 */
 	public function render(): string {
-		$options = $this->get_field_options( true );
+		$options = $this->get_field_options();
 		if ( empty( $options ) ) {
 			return '';
 		}
@@ -131,7 +131,7 @@ class Radio_Block extends Abstract_Block {
 	 * @return string
 	 */
 	private function render_radio_options(): string {
-		$options = $this->get_field_options( true );
+		$options = $this->get_field_options();
 		$html    = '';
 
 		foreach ( $options as $index => $item ) {
@@ -144,13 +144,15 @@ class Radio_Block extends Abstract_Block {
 	/**
 	 * Get radio item wrapper class
 	 *
+	 * @param array $item Option item.
 	 * @return string
 	 */
-	private function get_radio_item_wrapper_class(): string {
+	private function get_radio_item_wrapper_class( $item ): string {
 		$justify = 'left';
 
 		return sprintf(
-			'prad-radio-item-wrapper prad-d-flex prad-item-start prad-gap-8 prad-justify-%s',
+			'prad-radio-item-wrapper prad-d-flex prad-item-%s prad-gap-8 prad-justify-%s',
+			esc_attr( $this->get_item_align( $item ) ),
 			esc_attr( $justify )
 		);
 	}
@@ -191,7 +193,7 @@ class Radio_Block extends Abstract_Block {
 	 */
 	private function render_radio_item( $item, int $index ): string {
 		$price_info    = $this->get_price_info( $item );
-		$wrapper_class = $this->get_radio_item_wrapper_class();
+		$wrapper_class = $this->get_radio_item_wrapper_class( $item );
 
 		$html  = sprintf( '<div class="%s">', esc_attr( $wrapper_class ) );
 		$html .= $this->render_radio_input_group( $item, $index, $price_info );
@@ -216,14 +218,13 @@ class Radio_Block extends Abstract_Block {
 	private function render_radio_input_group( $item, int $index, array $price_info ): string {
 		$blockid      = $this->get_block_id();
 		$allowed_tags = $this->allowed_html_tags;
-
-		$html  = '<div class="prad-radio-item prad-d-flex prad-item-center prad-gap-10">';
-		$html .= sprintf( '<input %s />', $this->build_attributes( $this->get_radio_input_attributes( $item, $index, $price_info ) ) );
-		$html .= sprintf( '<label for="%s" class="prad-d-flex prad-item-start prad-gap-10">', esc_attr( $blockid . $index ) );
-		$html .= '<div class="prad-radio-mark prad-realtive prad-br-round prad-selection-none"></div>';
-		$html .= $this->render_radio_content( $item, $allowed_tags );
-		$html .= '</label>';
-		$html .= '</div>';
+		$html         = '<div class="prad-radio-item prad-d-flex prad-item-center prad-gap-10">';
+		$html        .= sprintf( '<input %s />', $this->build_attributes( $this->get_radio_input_attributes( $item, $index, $price_info ) ) );
+		$html        .= sprintf( '<label for="%s" class="prad-d-flex prad-item-%s prad-gap-10">', esc_attr( $blockid . $index ), esc_attr( $this->get_item_align( $item ) ) );
+		$html        .= '<div class="prad-radio-mark prad-realtive prad-br-round prad-selection-none"></div>';
+		$html        .= $this->render_radio_content( $item, $allowed_tags );
+		$html        .= '</label>';
+		$html        .= '</div>';
 
 		return $html;
 	}
@@ -264,8 +265,7 @@ class Radio_Block extends Abstract_Block {
 	private function render_price_and_input( $item, int $index, array $price_info ): string {
 		$columns      = $this->get_property( 'columns', 1 );
 		$allowed_tags = $this->allowed_html_tags;
-
-		$html = '<div class="prad-d-flex prad-item-start prad-gap-12">';
+		$html         = sprintf( '<div class="prad-d-flex prad-item-%s prad-gap-12">', esc_attr( $this->get_item_align( $item ) ) );
 
 		if ( ( 'no_cost' !== $item['type'] ) && ! $this->has_shared_price() ) {
 			$html .= sprintf(

@@ -47,7 +47,7 @@ class Time_Block extends Abstract_Block {
 	 * @return string
 	 */
 	public function render(): string {
-		$options = $this->get_field_options( true );
+		$options = $this->get_field_options();
 
 		if ( empty( $options ) ) {
 			return '';

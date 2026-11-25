@@ -32,7 +32,7 @@ class Textarea_Block extends Abstract_Block {
 	 * @return string
 	 */
 	public function render(): string {
-		$options = $this->get_field_options( true );
+		$options = $this->get_field_options();
 		if ( empty( $options ) ) {
 			return '';
 		}
@@ -135,7 +135,7 @@ class Textarea_Block extends Abstract_Block {
 		if ( $max ) {
 			$html .= sprintf(
 				'<span class="prad-absolute prad-textarea-char-count">%d/%d</span>',
-				mb_strlen( $value ),
+				product_addons()->strlen( $value ),
 				(int) $max
 			);
 		}

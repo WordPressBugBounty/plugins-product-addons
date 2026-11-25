@@ -40,7 +40,7 @@ class Options {
 	public function plugin_action_links_callback( $links ) {
 
 		$setting_link = array(
-			'prad_options' => '<a href="' . esc_url( admin_url( 'admin.php?page=prad-dashboard#lists' ) ) . '">' . esc_html__( 'Create Options', 'product-addons' ) . '</a>',
+			'prad_options' => '<a href="' . esc_url( admin_url( 'admin.php?page=prad-dashboard#lists' ) ) . '">' . esc_html__( 'Options', 'product-addons' ) . '</a>',
 		);
 
 		return array_merge( $setting_link, $links );
@@ -57,7 +57,7 @@ class Options {
 		if ( strpos( $file, 'product-addons.php' ) !== false ) {
 			$new_links = array(
 				'prad_docs'    => '<a href="https://wpxpo.com/docs/wowaddons/?utm_source=db-wowaddons-plugin&utm_medium=doc&utm_campaign=wowaddons-dashboard" target="_blank">' . esc_html__( 'Docs', 'product-addons' ) . '</a>',
-				'prad_support' => '<a href="https://www.wpxpo.com/contact/" target="_blank">' . esc_html__( 'Support', 'product-addons' ) . '</a>',
+				'prad_support' => '<a href="https://account.wpxpo.com/contact/" target="_blank">' . esc_html__( 'Support', 'product-addons' ) . '</a>',
 			);
 			$links     = array_merge( $links, $new_links );
 		}
@@ -79,7 +79,7 @@ class Options {
 			$menupage_cap,
 			'prad-dashboard',
 			array( self::class, 'tab_page_content' ),
-			PRAD_URL . '/assets/img/wowaddons-icon-square.svg',
+			PRAD_URL . '/assets/img/wowaddons-icon-black-white.svg',
 			58.5
 		);
 
@@ -159,11 +159,20 @@ class Options {
 	}
 
 	/**
-	 * Remove All Notification From Menu Page
+	 * Remove other plugins' admin notices from this plugin's own main dashboard.
 	 *
-	 * WowAddons renders a full-page React builder on the 'prad-dashboard'
-	 * screen. Third-party admin notices/headers render above or inside that
-	 * app root and break its layout, so they're suppressed on this screen only.
+	 * The 'prad-dashboard' screen (WowAddons > Dashboard) is the main screen of this plugin: a
+	 * full-page React app that builds and manages option sets. Notices and header content that
+	 * other plugins print above or inside the app root break its layout, so they are not printed
+	 * on this one screen.
+	 *
+	 * Scope and limits:
+	 * - It runs only when page=prad-dashboard. It never touches the WordPress dashboard, the
+	 *   Plugins screen, or any other screen, where all notices show as usual.
+	 * - Nothing is removed for good. The notices are only not printed on this one request.
+	 * - This plugin shows no notice, banner or upsell of its own on this screen.
+	 *
+	 * Do not widen this to other screens.
 	 *
 	 * @since v.1.0.0
 	 * @return void

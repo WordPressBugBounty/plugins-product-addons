@@ -48,6 +48,78 @@ class Hooks {
 		add_filter( 'prad_raw_tax_compitable_price', array( $this, 'prad_get_price_including_tax' ), 10, 1 );
 
 		add_action( 'prad_load_script_on_ajax', array( $this, 'handle_prad_load_script_on_ajax' ), 99 );
+
+		add_filter( 'sanitize_post_meta_prad_addons_blocks', array( __CLASS__, 'encode_emoji' ) );
+		add_filter( 'get_post_metadata', array( $this, 'handle_blocks_meta_emoji' ), 10, 4 );
+	}
+
+	/**
+	 * Replaces 4-byte characters (most emoji) with numeric entities.
+	 *
+	 * Sites whose database connection is 3-byte utf8 turn these characters into "?" on save.
+	 *
+	 * @param mixed $value String or nested array of strings.
+	 * @return mixed
+	 */
+	public static function encode_emoji( $value ) {
+		if ( is_array( $value ) ) {
+			return array_map( array( __CLASS__, 'encode_emoji' ), $value );
+		}
+		if ( ! is_string( $value ) ) {
+			return $value;
+		}
+		$encoded = preg_replace_callback(
+			'/[\x{10000}-\x{10FFFF}]/u',
+			function ( $m ) {
+				$b = unpack( 'C4', $m[0] );
+				return sprintf( '&#x%X;', ( ( $b[1] & 7 ) << 18 ) | ( ( $b[2] & 63 ) << 12 ) | ( ( $b[3] & 63 ) << 6 ) | ( $b[4] & 63 ) );
+			},
+			$value
+		);
+		return null === $encoded ? $value : $encoded;
+	}
+
+	/**
+	 * Reverses encode_emoji().
+	 *
+	 * @param mixed $value String or nested array of strings.
+	 * @return mixed
+	 */
+	public static function decode_emoji( $value ) {
+		if ( is_array( $value ) ) {
+			return array_map( array( __CLASS__, 'decode_emoji' ), $value );
+		}
+		if ( ! is_string( $value ) || false === strpos( $value, '&#x' ) ) {
+			return $value;
+		}
+		return preg_replace_callback(
+			'/&#x([0-9A-Fa-f]{5,6});/',
+			function ( $m ) {
+				return html_entity_decode( $m[0], ENT_QUOTES | ENT_HTML5, 'UTF-8' );
+			},
+			$value
+		);
+	}
+
+	/**
+	 * Decodes emoji entities whenever the option set blocks are read.
+	 *
+	 * @param mixed  $check    Short-circuit value.
+	 * @param int    $object_id Post ID.
+	 * @param string $meta_key Meta key.
+	 * @param bool   $single   Whether a single value is requested.
+	 * @return mixed
+	 */
+	public function handle_blocks_meta_emoji( $check, $object_id, $meta_key, $single ) {
+		if ( 'prad_addons_blocks' !== $meta_key || ! $single || null !== $check ) {
+			return $check;
+		}
+		remove_filter( 'get_post_metadata', array( $this, 'handle_blocks_meta_emoji' ), 10 );
+		$value = get_post_meta( $object_id, $meta_key, true );
+		add_filter( 'get_post_metadata', array( $this, 'handle_blocks_meta_emoji' ), 10, 4 );
+
+		// Core unwraps a single-value short-circuit with [0], so an array must be wrapped.
+		return array( self::decode_emoji( $value ) );
 	}
 
 	/**
@@ -176,19 +248,13 @@ class Hooks {
 		product_addons()->enqueue_style( 'prad-frontend-css', 'wowaddons-frontend' );
 		product_addons()->enqueue_style( 'prad-blocks-css', 'wowaddons-blocks' );
 
-		$css     = get_option( 'prad_global_style_css', '' );
-		$new_css = get_option( 'prad_global_style_thematic_css', '' );
-
-		// Tags are stripped here, where the CSS is handed to the style printer, so the AJAX
-		// path (which prints this same handle) gets the sanitising it had before.
-		if ( $new_css ) {
+		// The stylesheet is generated here from the saved global style (thematic when one is saved,
+		// otherwise the legacy one). No CSS text is read from the database.
+		$global_css = CSS_Generator::global_stylesheet();
+		if ( $global_css ) {
 			wp_register_style( 'prad-global-css', false ); // phpcs:ignore
 			wp_enqueue_style( 'prad-global-css' );
-			wp_add_inline_style( 'prad-global-css', wp_strip_all_tags( $new_css ) );
-		} elseif ( $css ) {
-			wp_register_style( 'prad-global-css', false ); // phpcs:ignore
-			wp_enqueue_style( 'prad-global-css' );
-			wp_add_inline_style( 'prad-global-css', wp_strip_all_tags( $css ) );
+			wp_add_inline_style( 'prad-global-css', $global_css );
 		}
 	}
 
@@ -435,6 +501,7 @@ class Hooks {
 				'accept'       => true,
 				'multiple'     => true,
 				'hidden'       => true,
+				'style'        => true,
 			),
 			'textarea' => array(
 				'data-*'       => true,
@@ -456,6 +523,7 @@ class Hooks {
 				'pattern'      => true,
 				'autocomplete' => true,
 				'accept'       => true,
+				'style'        => true,
 			),
 			'svg'      => array(
 				'xmlns'        => true,
@@ -498,15 +566,6 @@ class Hooks {
 			'defs'     => array(),
 			'clippath' => array(
 				'id' => true,
-			),
-			'style'    => array(
-				'id'     => true,
-				'class'  => true,
-				'type'   => true,
-				'media'  => true,
-				'title'  => true,
-				'scoped' => true,
-				'data-*' => true,
 			),
 		);
 
@@ -555,7 +614,11 @@ class Hooks {
 						$meta_inc = array();
 					}
 					if ( 'specific_product' === $assigned_data['aType'] ) {
-						update_post_meta( $include, 'prad_product_assigned_meta_inc', wp_json_encode( $meta_inc ) );
+						if ( empty( $meta_inc ) ) {
+							delete_post_meta( $include, 'prad_product_assigned_meta_inc' );
+						} else {
+							update_post_meta( $include, 'prad_product_assigned_meta_inc', wp_json_encode( $meta_inc ) );
+						}
 					} elseif ( $this->is_term_assign_type( $assigned_data['aType'] ) ) {
 						update_term_meta( $include, 'prad_term_assigned_meta_inc', wp_json_encode( $meta_inc ) );
 					}
@@ -572,7 +635,11 @@ class Hooks {
 					} else {
 						$meta_exc = array();
 					}
-					update_post_meta( $exclude, 'prad_product_assigned_meta_exc', wp_json_encode( $meta_exc ) );
+					if ( empty( $meta_exc ) ) {
+						delete_post_meta( $exclude, 'prad_product_assigned_meta_exc' );
+					} else {
+						update_post_meta( $exclude, 'prad_product_assigned_meta_exc', wp_json_encode( $meta_exc ) );
+					}
 				}
 			}
 

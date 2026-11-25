@@ -93,12 +93,12 @@ final class Campaigns {
 		return array(
 			new Banner_Notice(
 				array(
-					'key'       => 'prad_countdown_banner_sale_2026_summer_v1',
-					'start'     => '2026-06-28 00:00 Asia/Dhaka',
-					'end'       => '2026-06-30 23:59 Asia/Dhaka',
+					'key'                => 'prad_countdown_banner_sale_2026_summer_v1',
+					'start'              => '2026-06-28 00:00 Asia/Dhaka',
+					'end'                => '2026-06-30 23:59 Asia/Dhaka',
 					'image_dir'          => 'final_hours_sale', // Folder under assets/img/dashboard_banner/ holding offer.png, btn.png and bg.png.
-					'text'      => 'Hurry Before It Ends!',
-					'utm_key'   => 'final_hours_content',
+					'text'               => 'Hurry Before It Ends!',
+					'utm_key'            => 'final_hours_content',
 					'brand_color'        => '#86a62c',
 					'countdown_duration' => 259200, // Seconds; 3 days.
 					'countdown_color'    => '#3CF357',

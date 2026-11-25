@@ -2,14 +2,14 @@
 # This file is distributed under the GPLv3.
 msgid ""
 msgstr ""
-"Project-Id-Version: WowAddons – Product Addons and Product Options With Custom Fields 1.8.5\n"
+"Project-Id-Version: WowAddons – Product Addons and Product Options With Custom Fields 1.9.1\n"
 "Report-Msgid-Bugs-To: https://wordpress.org/support/plugin/build\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
-"POT-Creation-Date: 2026-10-06T10:47:53+00:00\n"
+"POT-Creation-Date: 2026-11-19T11:28:25+00:00\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "X-Generator: WP-CLI 2.8.1\n"
 "X-Domain: product-addons\n"
@@ -27,13 +27,12 @@ msgid "WPXPO"
 msgstr ""
 
 #. Author URI of the plugin
-msgid "https://www.wpxpo.com/about"
+msgid "https://www.wpxpo.com/"
 msgstr ""
 
 #: includes/admin/class-options.php:43
 #: assets/js/prad-product-edit.js:151
-#: assets/js/wowaddons.js:166
-msgid "Create Options"
+msgid "Options"
 msgstr ""
 
 #: includes/admin/class-options.php:59
@@ -97,7 +96,7 @@ msgstr ""
 msgid "Enjoy up to %s on WowAddons Pro."
 msgstr ""
 
-#: includes/admin/notice/class-notice.php:155
+#: includes/admin/notice/class-notice.php:166
 msgid "Hello Bar Action performed"
 msgstr ""
 
@@ -114,11 +113,10 @@ msgstr ""
 msgid "Close Banner"
 msgstr ""
 
-#: includes/blocks/class-render-product-fields.php:112
+#: includes/blocks/class-render-product-fields.php:116
 msgid "Edit Addon"
 msgstr ""
 
-#: includes/blocks/types/class-products-block.php:628
 #: includes/blocks/types/class-select-block.php:100
 msgid "Select an option"
 msgstr ""
@@ -126,6 +124,26 @@ msgstr ""
 #: includes/blocks/types/class-telephone-block.php:204
 #: assets/js/wowaddons.js:1
 msgid "Search"
+msgstr ""
+
+#: includes/class-initialization.php:51
+msgid "What data WowAddons stores"
+msgstr ""
+
+#: includes/class-initialization.php:52
+msgid "WowAddons adds product options to your product pages. It sends no data to other sites automatically. The only exception is the optional tutorial videos in the builder: opening one loads a YouTube (Google) embed, so your browser sends YouTube its IP address and request details."
+msgstr ""
+
+#: includes/class-initialization.php:53
+msgid "Statistics: when a visitor views or clicks a product option set, the shop counts it in its own database. No IP address or personal data is stored. To count each visitor once, the browser keeps a cookie named prad_cookie_cl_* (clicks) or prad_cookie_sc_* (views) for up to 18 hours. The cookie holds no personal data."
+msgstr ""
+
+#: includes/class-initialization.php:54
+msgid "Uploads: files a customer uploads in an option field are saved in the shop's uploads folder (prad_option_files) and linked from the order. Anyone who has the exact link can open the file; the file name contains a random string that can't be guessed. Files that never reach an order are deleted after 365 days, or the number of days set in WowAddons > Settings. Files in an order are kept until you set a number of days in WowAddons > Settings."
+msgstr ""
+
+#: includes/class-initialization.php:55
+msgid "Choices: what a customer selects or types in an option field is saved with the cart item and the order."
 msgstr ""
 
 #: includes/class-post-type.php:34
@@ -172,162 +190,212 @@ msgstr ""
 msgid "Not Option found in Trash"
 msgstr ""
 
-#: includes/order/class-cart-page.php:306
+#: includes/order/class-cart-page.php:272
 msgid "Please fill in all required fields."
 msgstr ""
 
-#: includes/order/class-price-handler.php:180
+#: includes/order/class-price-handler.php:181
 #: assets/js/prad-product-edit.js:151
-#: assets/js/wowaddons.js:152
-#: assets/js/wowaddons.js:166
+#: assets/js/wowaddons.js:153
+#: assets/js/wowaddons.js:175
 msgid "Name"
 msgstr ""
 
-#: includes/order/class-price-handler.php:180
+#: includes/order/class-price-handler.php:181
 msgid "Path"
 msgstr ""
 
-#: includes/order/class-price-handler.php:204
+#: includes/order/class-price-handler.php:205
 msgid "Count"
 msgstr ""
 
-#: includes/order/class-price-handler.php:556
+#: includes/order/class-price-handler.php:676
 msgid "Addons Field"
 msgstr ""
 
-#: includes/restapi/class-request-api.php:259
-#: includes/restapi/class-request-api.php:595
+#: includes/order/class-selection-validator.php:268
+msgid "Some of the selected options are not valid. Please reload the page and try again."
+msgstr ""
+
+#. translators: %s: field label.
+#: includes/order/class-selection-validator.php:298
+msgid "Please enter a valid email address for \"%s\"."
+msgstr ""
+
+#. translators: 1: field label, 2: lowest allowed number, 3: highest allowed number.
+#: includes/order/class-selection-validator.php:397
+msgid "Please enter a number between %2$s and %3$s for \"%1$s\"."
+msgstr ""
+
+#: includes/restapi/class-request-api.php:234
+#: includes/restapi/class-request-api.php:592
 msgid "Post not found."
 msgstr ""
 
-#: includes/restapi/class-request-api.php:307
-#: includes/restapi/class-request-api.php:415
-#: includes/restapi/class-request-api.php:497
-#: includes/restapi/class-request-api.php:572
-#: includes/restapi/class-request-api.php:661
-#: includes/restapi/class-request-api.php:708
-#: includes/restapi/class-request-api.php:1180
-#: includes/restapi/class-request-api.php:1407
-#: includes/restapi/class-request-api.php:1472
+#: includes/restapi/class-request-api.php:318
+#: includes/restapi/class-request-api.php:419
+#: includes/restapi/class-request-api.php:501
+#: includes/restapi/class-request-api.php:569
+#: includes/restapi/class-request-api.php:666
+#: includes/restapi/class-request-api.php:721
+#: includes/restapi/class-request-api.php:1067
+#: includes/restapi/class-request-api.php:1308
+#: includes/restapi/class-request-api.php:1365
 msgid "Invalid or missing nonce."
 msgstr ""
 
-#: includes/restapi/class-request-api.php:321
+#: includes/restapi/class-request-api.php:332
 msgid "Option set updated & published."
 msgstr ""
 
-#: includes/restapi/class-request-api.php:322
+#: includes/restapi/class-request-api.php:333
 msgid "Option set updated & saved as a draft."
 msgstr ""
 
-#: includes/restapi/class-request-api.php:329
+#: includes/restapi/class-request-api.php:340
 msgid "Failed to create a new option."
 msgstr ""
 
-#: includes/restapi/class-request-api.php:358
+#: includes/restapi/class-request-api.php:366
 msgid "Option set not found."
 msgstr ""
 
-#: includes/restapi/class-request-api.php:371
+#: includes/restapi/class-request-api.php:379
 msgid "Failed to update the option."
 msgstr ""
 
-#: includes/restapi/class-request-api.php:425
-#: includes/restapi/class-request-api.php:507
+#: includes/restapi/class-request-api.php:429
+#: includes/restapi/class-request-api.php:511
 msgid "No IDs provided."
 msgstr ""
 
-#: includes/restapi/class-request-api.php:437
-#: includes/restapi/class-request-api.php:519
+#: includes/restapi/class-request-api.php:441
+#: includes/restapi/class-request-api.php:523
 msgid "No option sets found for the given IDs."
 msgstr ""
 
 #. translators: %1s - Post Id, %2s - Error Message
-#: includes/restapi/class-request-api.php:457
+#: includes/restapi/class-request-api.php:461
 msgid "Failed to update post ID: %1$s. Error: %2$s"
 msgstr ""
 
-#: includes/restapi/class-request-api.php:473
+#: includes/restapi/class-request-api.php:477
 msgid "Items updated successfully."
 msgstr ""
 
-#: includes/restapi/class-request-api.php:546
+#: includes/restapi/class-request-api.php:543
 msgid "Items deleted successfully."
 msgstr ""
 
-#: includes/restapi/class-request-api.php:582
+#: includes/restapi/class-request-api.php:579
 msgid "No ID provided."
 msgstr ""
 
 #. translators: %1s - Post Id
-#: includes/restapi/class-request-api.php:620
+#: includes/restapi/class-request-api.php:617
 msgid "Failed to duplicate post ID: %s."
 msgstr ""
 
-#: includes/restapi/class-request-api.php:637
+#: includes/restapi/class-request-api.php:642
 msgid "Item duplicated successfully."
 msgstr ""
 
-#: includes/restapi/class-request-api.php:680
+#: includes/restapi/class-request-api.php:693
 msgid "Imported successfully."
 msgstr ""
 
-#: includes/restapi/class-request-api.php:915
+#: includes/restapi/class-request-api.php:874
 msgid "Invalid assigned data."
 msgstr ""
 
-#: includes/restapi/class-request-api.php:1191
+#: includes/restapi/class-request-api.php:1078
 msgid "No ID found"
 msgstr ""
 
-#: includes/restapi/class-request-api.php:1208
+#: includes/restapi/class-request-api.php:1095
 msgid "Invalid assignment type."
 msgstr ""
 
-#: includes/restapi/class-request-api.php:1290
+#: includes/restapi/class-request-api.php:1183
 msgid "Option Assigned Updated successfully"
 msgstr ""
 
-#: includes/restapi/class-request-api.php:1432
+#: includes/restapi/class-request-api.php:1325
 msgid "Style saved successfully."
 msgstr ""
 
-#: includes/restapi/class-request-api.php:1485
+#: includes/restapi/class-request-api.php:1378
 msgid "Settings saved successfully."
 msgstr ""
 
-#: includes/restapi/class-request-api.php:1549
-#: includes/restapi/class-request-api.php:1629
-#: includes/restapi/class-request-api.php:1754
+#: includes/restapi/class-request-api.php:1411
+#: includes/restapi/class-request-api.php:1491
+#: includes/restapi/class-request-api.php:1664
 msgid "Invalid nonce."
 msgstr ""
 
-#: includes/restapi/class-request-api.php:1555
+#: includes/restapi/class-request-api.php:1417
 msgid "No file found."
 msgstr ""
 
-#: includes/restapi/class-request-api.php:1568
+#: includes/restapi/class-request-api.php:1430
 msgid "File upload failed. Please try again."
 msgstr ""
 
-#: includes/restapi/class-request-api.php:1576
+#: includes/restapi/class-request-api.php:1438
 msgid "File size exceeds the maximum allowed limit (25MB)."
 msgstr ""
 
-#: includes/restapi/class-request-api.php:1596
+#: includes/restapi/class-request-api.php:1458
 msgid "Invalid file type. Only JPG, JPEG and PNG files are allowed."
 msgstr ""
 
-#: includes/restapi/class-request-api.php:1608
+#: includes/restapi/class-request-api.php:1470
 msgid "The uploaded file is not a valid image."
 msgstr ""
 
-#: includes/restapi/class-request-api.php:1769
+#: includes/restapi/class-request-api.php:1511
+msgid "Please upload only one file at a time."
+msgstr ""
+
+#: includes/restapi/class-request-api.php:1679
+#: includes/restapi/class-request-api.php:1703
+msgid "Invalid Analytics data."
+msgstr ""
+
+#: includes/restapi/class-request-api.php:1693
+msgid "Too many requests. Please try again later."
+msgstr ""
+
+#: includes/restapi/class-request-api.php:1715
+msgid "Analytics data already recorded."
+msgstr ""
+
+#: includes/restapi/class-request-api.php:1727
 msgid "Analytics data updated."
 msgstr ""
 
-#: includes/restapi/class-request-api.php:1777
-msgid "Invalid Analytics data."
+#. translators: %d: maximum number of files per request.
+#: includes/restapi/class-request-guard.php:219
+msgid "Please upload only %d file at a time."
+msgid_plural "Please upload up to %d files at a time."
+msgstr[0] ""
+msgstr[1] ""
+
+#: includes/restapi/class-request-guard.php:232
+msgid "You have sent too many files in a short time. Please wait a few minutes and try again. If this keeps happening, contact the store."
+msgstr ""
+
+#: includes/restapi/class-request-guard.php:240
+msgid "This upload is not available for this product. Please contact the store."
+msgstr ""
+
+#: includes/restapi/class-request-guard.php:265
+msgid "You have uploaded a lot of data in a short time. Please wait a while and try again. If this keeps happening, contact the store."
+msgstr ""
+
+#: includes/restapi/class-request-guard.php:277
+msgid "File uploads are temporarily unavailable because the temporary upload space of the store is full. Please contact the store."
 msgstr ""
 
 #. translators: %s: current PHP version
@@ -359,68 +427,89 @@ msgstr ""
 msgid "Please fill all required fields"
 msgstr ""
 
-#: assets/js/frontend-script.js:1
+#. translators: %d: Minimum number of characters.
+#: assets/js/frontend-script.js:4
+msgid "Enter at least %d characters"
+msgstr ""
+
+#. translators: %d: Maximum number of characters.
+#: assets/js/frontend-script.js:7
+msgid "Enter at most %d characters"
+msgstr ""
+
+#. translators: %s: Minimum allowed number.
+#: assets/js/frontend-script.js:10
+msgid "Value must be at least %s"
+msgstr ""
+
+#. translators: %s: Maximum allowed number.
+#: assets/js/frontend-script.js:13
+msgid "Value must be at most %s"
+msgstr ""
+
+#. translators: %s: Allowed number step.
+#: assets/js/frontend-script.js:16
+msgid "Value must be a multiple of %s"
+msgstr ""
+
+#: assets/js/frontend-script.js:16
 msgid "Please correct the highlighted fields"
 msgstr ""
 
 #. translators: %d: Minimum number of options to select.
-#: assets/js/frontend-script.js:4
-#: assets/js/frontend-script.js:13
+#: assets/js/frontend-script.js:19
+#: assets/js/frontend-script.js:28
 msgid "Select at least %d options"
 msgstr ""
 
 #. translators: %d: Maximum number of options to select.
-#: assets/js/frontend-script.js:7
-#: assets/js/frontend-script.js:16
+#: assets/js/frontend-script.js:22
+#: assets/js/frontend-script.js:31
 msgid "Select at most %d options"
 msgstr ""
 
 #. translators: %d: Minimum number of files to upload.
-#: assets/js/frontend-script.js:10
+#: assets/js/frontend-script.js:25
 msgid "Upload at least %d files"
 msgstr ""
 
-#: assets/js/frontend-script.js:10
+#: assets/js/frontend-script.js:25
 msgid "Please check selection limits"
 msgstr ""
 
 #. translators: 1: Current page number, 2: Total number of pages.
 #: assets/js/prad-product-edit.js:151
-#: assets/js/wowaddons.js:167
+#: assets/js/wowaddons.js:176
 msgid "Option Status Updated"
 msgstr ""
 
 #: assets/js/prad-product-edit.js:151
-#: assets/js/wowaddons.js:166
-#: assets/js/wowaddons.js:167
+#: assets/js/wowaddons.js:175
+#: assets/js/wowaddons.js:176
 msgid "You are not allowed to do this"
 msgstr ""
 
 #. translators: 1: Current page number, 2: Total number of pages.
 #: assets/js/prad-product-edit.js:151
-#: assets/js/wowaddons.js:152
-#: assets/js/wowaddons.js:167
+#: assets/js/wowaddons.js:153
+#: assets/js/wowaddons.js:176
 msgid "Untitled"
 msgstr ""
 
 #: assets/js/prad-product-edit.js:151
-#: assets/js/wowaddons.js:152
-#: assets/js/wowaddons.js:162
-#: assets/js/wowaddons.js:167
+#: assets/js/wowaddons.js:153
+#: assets/js/wowaddons.js:172
+#: assets/js/wowaddons.js:176
 msgid "ID"
 msgstr ""
 
 #: assets/js/prad-product-edit.js:151
-#: assets/js/wowaddons.js:167
+#: assets/js/wowaddons.js:176
 msgid "Status"
 msgstr ""
 
 #: assets/js/prad-product-edit.js:151
 msgid "Applied Option"
-msgstr ""
-
-#: assets/js/prad-product-edit.js:151
-msgid "Options"
 msgstr ""
 
 #: assets/js/prad-product-edit.js:151
@@ -432,17 +521,26 @@ msgid "Option Sets"
 msgstr ""
 
 #: assets/js/prad-product-edit.js:151
-#: assets/js/wowaddons.js:167
+#: assets/js/wowaddons.js:175
+msgid "Create Options"
+msgstr ""
+
+#: assets/js/prad-product-edit.js:151
+#: assets/js/wowaddons.js:176
 msgid "Create Your First Product Add-on"
 msgstr ""
 
 #: assets/js/prad-product-edit.js:151
-#: assets/js/wowaddons.js:167
+#: assets/js/wowaddons.js:176
 msgid "Add customizable options like checkboxes, text fields, file uploads, and more to enhance your products."
 msgstr ""
 
 #: assets/js/wowaddons.js:1
 msgid "Create Option"
+msgstr ""
+
+#: assets/js/wowaddons.js:1
+msgid "Create from Scratch"
 msgstr ""
 
 #: assets/js/wowaddons.js:1
@@ -478,7 +576,7 @@ msgid "Grab Now"
 msgstr ""
 
 #: assets/js/wowaddons.js:1
-#: assets/js/wowaddons.js:166
+#: assets/js/wowaddons.js:175
 msgid "Close"
 msgstr ""
 
@@ -499,7 +597,7 @@ msgid "Choose an option"
 msgstr ""
 
 #: assets/js/wowaddons.js:1
-#: assets/js/wowaddons.js:161
+#: assets/js/wowaddons.js:163
 msgid "Upload"
 msgstr ""
 
@@ -520,7 +618,7 @@ msgid "Migrate"
 msgstr ""
 
 #: assets/js/wowaddons.js:1
-#: assets/js/wowaddons.js:167
+#: assets/js/wowaddons.js:176
 msgid "Get Support"
 msgstr ""
 
@@ -533,7 +631,7 @@ msgid "YouTube Tutorials"
 msgstr ""
 
 #: assets/js/wowaddons.js:1
-#: assets/js/wowaddons.js:167
+#: assets/js/wowaddons.js:176
 msgid "Documentation"
 msgstr ""
 
@@ -562,7 +660,7 @@ msgid "Enter title here.."
 msgstr ""
 
 #: assets/js/wowaddons.js:1
-#: assets/js/wowaddons.js:167
+#: assets/js/wowaddons.js:176
 msgid "Title"
 msgstr ""
 
@@ -574,1796 +672,1778 @@ msgstr ""
 msgid "Help Text"
 msgstr ""
 
-#: assets/js/wowaddons.js:1
+#. translators: %s: minimum restriction
+#: assets/js/wowaddons.js:2
+msgid "Max restriction must be at least %s."
+msgstr ""
+
+#: assets/js/wowaddons.js:2
 msgid "Item"
 msgstr ""
 
-#: assets/js/wowaddons.js:1
+#: assets/js/wowaddons.js:2
 msgid "Min Restriction"
 msgstr ""
 
-#: assets/js/wowaddons.js:1
+#: assets/js/wowaddons.js:2
 msgid "Max Restriction"
 msgstr ""
 
-#: assets/js/wowaddons.js:1
-#: assets/js/wowaddons.js:162
+#: assets/js/wowaddons.js:2
+#: assets/js/wowaddons.js:164
 msgid "Help Text Position"
 msgstr ""
 
-#: assets/js/wowaddons.js:1
-#: assets/js/wowaddons.js:162
+#: assets/js/wowaddons.js:2
+#: assets/js/wowaddons.js:164
 msgid "Below Title"
 msgstr ""
 
-#: assets/js/wowaddons.js:1
-#: assets/js/wowaddons.js:162
+#: assets/js/wowaddons.js:2
+#: assets/js/wowaddons.js:164
 msgid "Tooltip"
 msgstr ""
 
-#: assets/js/wowaddons.js:1
+#: assets/js/wowaddons.js:2
 msgid "Below Field"
 msgstr ""
 
-#: assets/js/wowaddons.js:1
+#: assets/js/wowaddons.js:2
 msgid "Searching…"
 msgstr ""
 
-#: assets/js/wowaddons.js:1
+#: assets/js/wowaddons.js:2
 msgid "Added"
 msgstr ""
 
-#: assets/js/wowaddons.js:1
+#: assets/js/wowaddons.js:2
 msgid "Add"
 msgstr ""
 
-#: assets/js/wowaddons.js:1
+#: assets/js/wowaddons.js:2
 msgid "No results found."
 msgstr ""
 
-#: assets/js/wowaddons.js:1
-#: assets/js/wowaddons.js:161
+#: assets/js/wowaddons.js:2
+#: assets/js/wowaddons.js:163
 msgid "Remove"
 msgstr ""
 
 #. translators: %d: number of additional selected items not shown as chips
-#: assets/js/wowaddons.js:2
+#: assets/js/wowaddons.js:3
 msgid "+%d more"
 msgstr ""
 
-#: assets/js/wowaddons.js:2
+#: assets/js/wowaddons.js:3
 msgid "Categories"
 msgstr ""
 
-#: assets/js/wowaddons.js:2
+#: assets/js/wowaddons.js:3
 msgid "Products"
 msgstr ""
 
-#: assets/js/wowaddons.js:2
+#: assets/js/wowaddons.js:3
 msgid "View"
 msgstr ""
 
-#: assets/js/wowaddons.js:2
+#: assets/js/wowaddons.js:3
 msgid "Total Sales (Addons)"
 msgstr ""
 
-#: assets/js/wowaddons.js:2
+#: assets/js/wowaddons.js:3
 msgid "Total Orders (Addons)"
 msgstr ""
 
-#: assets/js/wowaddons.js:2
+#: assets/js/wowaddons.js:3
 msgid "Clicks Count"
 msgstr ""
 
-#: assets/js/wowaddons.js:2
+#: assets/js/wowaddons.js:3
 msgid "Add-to-Cart Count"
 msgstr ""
 
-#: assets/js/wowaddons.js:2
+#: assets/js/wowaddons.js:3
 msgid "Last 7 Days"
 msgstr ""
 
-#: assets/js/wowaddons.js:2
+#: assets/js/wowaddons.js:3
 msgid "Last 30 Days"
 msgstr ""
 
-#: assets/js/wowaddons.js:2
+#: assets/js/wowaddons.js:3
 msgid "Last 12 Months"
 msgstr ""
 
-#: assets/js/wowaddons.js:2
+#: assets/js/wowaddons.js:3
 msgid "Addons Analytics"
 msgstr ""
 
-#: assets/js/wowaddons.js:2
+#: assets/js/wowaddons.js:3
 msgid "Track Sales, Orders, Clicks, and Add-to-Cart Rate."
 msgstr ""
 
-#: assets/js/wowaddons.js:2
+#: assets/js/wowaddons.js:3
 msgid "All Analytics"
 msgstr ""
 
-#: assets/js/wowaddons.js:2
+#: assets/js/wowaddons.js:3
 msgid "Performance Insights"
 msgstr ""
 
-#: assets/js/wowaddons.js:2
+#: assets/js/wowaddons.js:3
 msgid "Select range"
 msgstr ""
 
-#: assets/js/wowaddons.js:152
+#: assets/js/wowaddons.js:153
 msgid "Applied to (Product)"
 msgstr ""
 
-#: assets/js/wowaddons.js:152
+#: assets/js/wowaddons.js:153
 msgid "Click Rate"
 msgstr ""
 
-#: assets/js/wowaddons.js:152
+#: assets/js/wowaddons.js:153
 msgid "Add to Cart Rate"
 msgstr ""
 
-#: assets/js/wowaddons.js:152
+#: assets/js/wowaddons.js:153
 msgid "Sales"
 msgstr ""
 
-#: assets/js/wowaddons.js:152
-#: assets/js/wowaddons.js:167
+#: assets/js/wowaddons.js:153
+#: assets/js/wowaddons.js:176
 msgid "This is Dummy Data"
 msgstr ""
 
-#: assets/js/wowaddons.js:152
-msgid "<strong>This field is deprecated and will be removed from the Free version in 1 months</strong> and will remain available in WowAddons Pro. If you have any questions about this change, please contact us."
-msgstr ""
-
-#: assets/js/wowaddons.js:152
-msgid "This field is deprecated. Once you remove it, you will not be able to add it again."
-msgstr ""
-
-#: assets/js/wowaddons.js:152
+#: assets/js/wowaddons.js:153
 msgid "Is"
 msgstr ""
 
-#: assets/js/wowaddons.js:152
+#: assets/js/wowaddons.js:153
 msgid "Not Is"
 msgstr ""
 
-#: assets/js/wowaddons.js:152
+#: assets/js/wowaddons.js:153
 msgid "In"
 msgstr ""
 
-#: assets/js/wowaddons.js:152
+#: assets/js/wowaddons.js:153
 msgid "Not In"
 msgstr ""
 
-#: assets/js/wowaddons.js:152
+#: assets/js/wowaddons.js:153
 msgid "Is Empty"
 msgstr ""
 
-#: assets/js/wowaddons.js:152
+#: assets/js/wowaddons.js:153
 msgid "Is Not Empty"
 msgstr ""
 
-#: assets/js/wowaddons.js:152
+#: assets/js/wowaddons.js:153
 msgid "Contains"
 msgstr ""
 
-#: assets/js/wowaddons.js:152
+#: assets/js/wowaddons.js:153
 msgid "Not Contains"
 msgstr ""
 
-#: assets/js/wowaddons.js:152
+#: assets/js/wowaddons.js:153
 msgid "Less than"
 msgstr ""
 
-#: assets/js/wowaddons.js:152
+#: assets/js/wowaddons.js:153
 msgid "Less or Equal than"
 msgstr ""
 
-#: assets/js/wowaddons.js:152
+#: assets/js/wowaddons.js:153
 msgid "Greater than"
 msgstr ""
 
-#: assets/js/wowaddons.js:152
+#: assets/js/wowaddons.js:153
 msgid "Great or Equal than"
 msgstr ""
 
-#: assets/js/wowaddons.js:152
+#: assets/js/wowaddons.js:153
 msgid "Between"
 msgstr ""
 
-#: assets/js/wowaddons.js:152
+#: assets/js/wowaddons.js:153
 msgid "Before(Time)"
 msgstr ""
 
-#: assets/js/wowaddons.js:152
+#: assets/js/wowaddons.js:153
 msgid "After(Time)"
 msgstr ""
 
-#: assets/js/wowaddons.js:152
+#: assets/js/wowaddons.js:153
 msgid "Select Relation"
 msgstr ""
 
 #. translators: %d: number of colors selected.
-#: assets/js/wowaddons.js:155
+#: assets/js/wowaddons.js:156
 msgid "%d color selected"
 msgid_plural "%d colors selected"
 msgstr[0] ""
 msgstr[1] ""
 
-#: assets/js/wowaddons.js:155
+#: assets/js/wowaddons.js:156
 msgid "Select colors"
 msgstr ""
 
-#: assets/js/wowaddons.js:155
+#: assets/js/wowaddons.js:156
 msgid "Remove color"
 msgstr ""
 
-#: assets/js/wowaddons.js:155
+#: assets/js/wowaddons.js:156
 msgid "Add a color"
 msgstr ""
 
-#: assets/js/wowaddons.js:155
+#: assets/js/wowaddons.js:156
 msgid "Back to list"
 msgstr ""
 
-#: assets/js/wowaddons.js:155
+#: assets/js/wowaddons.js:156
 msgid "This color is already added"
 msgstr ""
 
-#: assets/js/wowaddons.js:155
+#: assets/js/wowaddons.js:156
 msgid "Add Color"
 msgstr ""
 
 #. translators: %d: number of dates selected.
-#: assets/js/wowaddons.js:158
+#: assets/js/wowaddons.js:159
 msgid "%d date selected"
 msgid_plural "%d dates selected"
 msgstr[0] ""
 msgstr[1] ""
 
 #. translators: %1$s: start date, %2$s: end date.
-#: assets/js/wowaddons.js:161
+#: assets/js/wowaddons.js:162
 msgid "%1$s - %2$s"
 msgstr ""
 
-#: assets/js/wowaddons.js:161
+#: assets/js/wowaddons.js:162
 msgid "From %s"
 msgstr ""
 
-#: assets/js/wowaddons.js:161
+#: assets/js/wowaddons.js:162
 msgid "To %s"
 msgstr ""
 
-#: assets/js/wowaddons.js:161
+#: assets/js/wowaddons.js:162
 msgid "Select date range"
 msgstr ""
 
-#: assets/js/wowaddons.js:161
+#: assets/js/wowaddons.js:162
 msgid "Select date"
 msgstr ""
 
-#: assets/js/wowaddons.js:161
+#: assets/js/wowaddons.js:162
 msgid "Select dates"
 msgstr ""
 
-#: assets/js/wowaddons.js:161
 #: assets/js/wowaddons.js:162
+#: assets/js/wowaddons.js:164
 msgid "Remove date"
 msgstr ""
 
-#: assets/js/wowaddons.js:161
+#: assets/js/wowaddons.js:162
 msgid "Pick a Date"
 msgstr ""
 
-#: assets/js/wowaddons.js:161
+#: assets/js/wowaddons.js:162
 msgid "Enable Conditional Logic for this Element"
 msgstr ""
 
-#: assets/js/wowaddons.js:161
-#: assets/js/wowaddons.js:167
+#: assets/js/wowaddons.js:162
+#: assets/js/wowaddons.js:176
 msgid "Watch Tutorial"
 msgstr ""
 
-#: assets/js/wowaddons.js:161
+#: assets/js/wowaddons.js:162
 msgid "Show or Hide Fields Based on Conditions"
 msgstr ""
 
-#: assets/js/wowaddons.js:161
+#: assets/js/wowaddons.js:162
 msgid "Show"
 msgstr ""
 
-#: assets/js/wowaddons.js:161
+#: assets/js/wowaddons.js:162
 msgid "Hide"
 msgstr ""
 
-#: assets/js/wowaddons.js:161
+#: assets/js/wowaddons.js:162
 msgid "this field if"
 msgstr ""
 
-#: assets/js/wowaddons.js:161
-#: assets/js/wowaddons.js:165
-#: assets/js/wowaddons.js:166
+#: assets/js/wowaddons.js:162
+#: assets/js/wowaddons.js:174
+#: assets/js/wowaddons.js:175
 msgid "Any"
 msgstr ""
 
-#: assets/js/wowaddons.js:161
-#: assets/js/wowaddons.js:165
-#: assets/js/wowaddons.js:166
+#: assets/js/wowaddons.js:162
+#: assets/js/wowaddons.js:174
+#: assets/js/wowaddons.js:175
 msgid "All"
 msgstr ""
 
-#: assets/js/wowaddons.js:161
+#: assets/js/wowaddons.js:162
 msgid "of these rules match:"
 msgstr ""
 
-#: assets/js/wowaddons.js:161
+#: assets/js/wowaddons.js:162
 msgid "Field"
 msgstr ""
 
-#: assets/js/wowaddons.js:161
+#: assets/js/wowaddons.js:162
 msgid "Comparison"
 msgstr ""
 
-#: assets/js/wowaddons.js:161
+#: assets/js/wowaddons.js:162
 msgid "Value"
 msgstr ""
 
-#: assets/js/wowaddons.js:161
+#: assets/js/wowaddons.js:162
 msgid "Add Conditions"
 msgstr ""
 
-#: assets/js/wowaddons.js:161
-msgid "This field type is not available, so the field is not shown to customers. Its settings are kept as they are. It was probably added by a plugin that is no longer active."
+#. translators: %s: the saved field type, e.g. "products".
+#: assets/js/wowaddons.js:163
+msgid "This field type (%s) is not available in WowAddons Free, so customers do not see this field. Its settings and saved data are kept as they are. WowAddons Pro provides some field types that Free no longer includes. A plugin that is no longer active may also have added this type."
 msgstr ""
 
-#: assets/js/wowaddons.js:161
-#: assets/js/wowaddons.js:162
-msgid "Hide Title"
-msgstr ""
-
-#: assets/js/wowaddons.js:161
-#: assets/js/wowaddons.js:162
-msgid "Required"
-msgstr ""
-
-#: assets/js/wowaddons.js:161
-#: assets/js/wowaddons.js:162
-msgid "Allow Multiple"
-msgstr ""
-
-#: assets/js/wowaddons.js:161
-#: assets/js/wowaddons.js:162
-msgid "Min Max Restriction"
-msgstr ""
-
-#: assets/js/wowaddons.js:161
+#: assets/js/wowaddons.js:163
 msgid "Formula Value"
 msgstr ""
 
-#: assets/js/wowaddons.js:161
+#: assets/js/wowaddons.js:163
 msgid "Calculate this field’s price with your own custom formula."
 msgstr ""
 
-#: assets/js/wowaddons.js:161
-#: assets/js/wowaddons.js:167
+#: assets/js/wowaddons.js:163
+#: assets/js/wowaddons.js:176
 msgid "Same Price"
 msgstr ""
 
-#: assets/js/wowaddons.js:161
+#: assets/js/wowaddons.js:163
 msgid "Give every option the exact same price in one click."
 msgstr ""
 
-#: assets/js/wowaddons.js:161
+#: assets/js/wowaddons.js:163
 msgid "Option Images"
 msgstr ""
 
-#: assets/js/wowaddons.js:161
+#: assets/js/wowaddons.js:163
 msgid "Add a thumbnail image to each option so customers see what they’re picking."
 msgstr ""
 
-#: assets/js/wowaddons.js:161
-#: assets/js/wowaddons.js:167
+#: assets/js/wowaddons.js:163
+#: assets/js/wowaddons.js:176
 msgid "Sale Price"
 msgstr ""
 
-#: assets/js/wowaddons.js:161
+#: assets/js/wowaddons.js:163
 msgid "Put any option on sale with its own discounted price."
 msgstr ""
 
-#: assets/js/wowaddons.js:161
-#: assets/js/wowaddons.js:167
+#: assets/js/wowaddons.js:163
+msgid "Per Unit"
+msgstr ""
+
+#: assets/js/wowaddons.js:163
+msgid "Charge a price for every unit the customer picks or enters."
+msgstr ""
+
+#: assets/js/wowaddons.js:163
+msgid "Per Character (No Spaces)"
+msgstr ""
+
+#: assets/js/wowaddons.js:163
+msgid "Charge per character typed, without counting spaces."
+msgstr ""
+
+#: assets/js/wowaddons.js:163
+msgid "Per Word"
+msgstr ""
+
+#: assets/js/wowaddons.js:163
+msgid "Charge a price for every word the customer types."
+msgstr ""
+
+#: assets/js/wowaddons.js:163
+#: assets/js/wowaddons.js:176
 msgid "Quantity Selector"
 msgstr ""
 
-#: assets/js/wowaddons.js:161
+#: assets/js/wowaddons.js:163
 msgid "Let customers choose a quantity for this field, not just one."
 msgstr ""
 
-#: assets/js/wowaddons.js:161
+#: assets/js/wowaddons.js:163
 msgid "Repeatable Section"
 msgstr ""
 
-#: assets/js/wowaddons.js:161
+#: assets/js/wowaddons.js:163
 msgid "Let customers add the same group of fields as many times as they need."
 msgstr ""
 
-#: assets/js/wowaddons.js:161
+#: assets/js/wowaddons.js:163
 msgid "Disable Next N Days"
 msgstr ""
 
-#: assets/js/wowaddons.js:161
+#: assets/js/wowaddons.js:163
 msgid "Block off the next few days so orders can’t come in too last-minute."
 msgstr ""
 
-#: assets/js/wowaddons.js:161
-#: assets/js/wowaddons.js:167
+#: assets/js/wowaddons.js:163
+#: assets/js/wowaddons.js:176
 msgid "Option Descriptions"
 msgstr ""
 
-#: assets/js/wowaddons.js:161
+#: assets/js/wowaddons.js:163
 msgid "Add a short description under (or in a tooltip on) each option."
 msgstr ""
 
-#: assets/js/wowaddons.js:161
+#: assets/js/wowaddons.js:163
+#: assets/js/wowaddons.js:176
+msgid "More File Upload Types"
+msgstr ""
+
+#: assets/js/wowaddons.js:163
+msgid "Accept PDF, CSV, DOC, TXT, PPT, SVG, HEIC, PSD, AI, EPS and more, not just PNG and JPG."
+msgstr ""
+
+#: assets/js/wowaddons.js:163
+msgid "Product Tag & Brand"
+msgstr ""
+
+#: assets/js/wowaddons.js:163
+msgid "Assign addons to products by their tag or brand, not just by product or category."
+msgstr ""
+
+#: assets/js/wowaddons.js:163
 msgid "Exclude Categories"
 msgstr ""
 
-#: assets/js/wowaddons.js:161
+#: assets/js/wowaddons.js:163
 msgid "Skip specific product categories when this is assigned to all products."
 msgstr ""
 
-#: assets/js/wowaddons.js:161
+#: assets/js/wowaddons.js:163
+#: assets/js/wowaddons.js:176
+msgid "URL Key"
+msgstr ""
+
+#: assets/js/wowaddons.js:163
+msgid "Pre-select a field’s options from a link, so shared URLs open the product already configured."
+msgstr ""
+
+#: assets/js/wowaddons.js:163
 msgid "Advanced Products (Pro)"
 msgstr ""
 
-#: assets/js/wowaddons.js:161
+#: assets/js/wowaddons.js:163
 msgid "Advanced Button (Pro)"
 msgstr ""
 
-#: assets/js/wowaddons.js:161
+#: assets/js/wowaddons.js:163
 msgid "Advanced Image Swatches (Pro)"
 msgstr ""
 
-#: assets/js/wowaddons.js:161
+#: assets/js/wowaddons.js:163
 msgid "Advanced Color Swatches (Pro)"
 msgstr ""
 
-#: assets/js/wowaddons.js:161
+#: assets/js/wowaddons.js:163
 msgid "Font Picker (Pro)"
 msgstr ""
 
-#: assets/js/wowaddons.js:161
+#: assets/js/wowaddons.js:163
 msgid "Advanced Formula (Pro)"
 msgstr ""
 
-#: assets/js/wowaddons.js:161
+#: assets/js/wowaddons.js:163
 msgid "Available in WowAddons Pro"
 msgstr ""
 
-#: assets/js/wowaddons.js:161
+#: assets/js/wowaddons.js:163
 msgid "Explore More"
 msgstr ""
 
-#: assets/js/wowaddons.js:161
+#: assets/js/wowaddons.js:163
+#: assets/js/wowaddons.js:171
+#: assets/js/wowaddons.js:172
+msgid "Hide Title"
+msgstr ""
+
+#: assets/js/wowaddons.js:163
+#: assets/js/wowaddons.js:171
+#: assets/js/wowaddons.js:172
+msgid "Required"
+msgstr ""
+
+#: assets/js/wowaddons.js:163
+msgid "Min Max Restriction"
+msgstr ""
+
+#: assets/js/wowaddons.js:163
 msgid "Bold (Ctrl+B)"
 msgstr ""
 
-#: assets/js/wowaddons.js:161
+#: assets/js/wowaddons.js:163
 msgid "Italic (Ctrl+I)"
 msgstr ""
 
-#: assets/js/wowaddons.js:161
+#: assets/js/wowaddons.js:163
 msgid "Underline (Ctrl+U)"
 msgstr ""
 
-#: assets/js/wowaddons.js:161
+#: assets/js/wowaddons.js:163
 msgid "Highlight"
 msgstr ""
 
-#: assets/js/wowaddons.js:161
+#: assets/js/wowaddons.js:163
 msgid "HTML Source"
 msgstr ""
 
-#: assets/js/wowaddons.js:161
+#: assets/js/wowaddons.js:163
 msgid "Add Image"
 msgstr ""
 
-#: assets/js/wowaddons.js:161
+#: assets/js/wowaddons.js:163
 msgid "Upload Image"
 msgstr ""
 
-#: assets/js/wowaddons.js:161
+#: assets/js/wowaddons.js:163
 msgid "Edit Image"
 msgstr ""
 
-#: assets/js/wowaddons.js:161
+#: assets/js/wowaddons.js:163
 msgid "Media Library"
 msgstr ""
 
-#: assets/js/wowaddons.js:161
+#: assets/js/wowaddons.js:163
 msgid "or"
 msgstr ""
 
-#: assets/js/wowaddons.js:161
+#: assets/js/wowaddons.js:163
 msgid "Enter image URL…"
 msgstr ""
 
-#: assets/js/wowaddons.js:161
+#: assets/js/wowaddons.js:163
 msgid "Alt text (optional)"
 msgstr ""
 
-#: assets/js/wowaddons.js:161
+#: assets/js/wowaddons.js:163
 msgid "Width - optional"
 msgstr ""
 
-#: assets/js/wowaddons.js:161
+#: assets/js/wowaddons.js:163
 msgid "Height will be automatically adjusted"
 msgstr ""
 
-#: assets/js/wowaddons.js:161
-#: assets/js/wowaddons.js:167
+#: assets/js/wowaddons.js:163
+#: assets/js/wowaddons.js:176
 msgid "Update"
 msgstr ""
 
-#: assets/js/wowaddons.js:161
 #: assets/js/wowaddons.js:163
-#: assets/js/wowaddons.js:166
-#: assets/js/wowaddons.js:167
+#: assets/js/wowaddons.js:172
+#: assets/js/wowaddons.js:175
+#: assets/js/wowaddons.js:176
 msgid "Cancel"
 msgstr ""
 
-#: assets/js/wowaddons.js:161
+#: assets/js/wowaddons.js:163
 msgid "Insert Link"
 msgstr ""
 
-#: assets/js/wowaddons.js:161
+#: assets/js/wowaddons.js:163
 msgid "URL"
 msgstr ""
 
-#: assets/js/wowaddons.js:161
+#: assets/js/wowaddons.js:163
 msgid "Enter URL…"
 msgstr ""
 
-#: assets/js/wowaddons.js:161
+#: assets/js/wowaddons.js:163
 msgid "Link Target"
 msgstr ""
 
-#: assets/js/wowaddons.js:161
+#: assets/js/wowaddons.js:163
 msgid "Open in Same tab"
 msgstr ""
 
-#: assets/js/wowaddons.js:161
+#: assets/js/wowaddons.js:163
 msgid "Open in New tab"
 msgstr ""
 
-#: assets/js/wowaddons.js:161
-#: assets/js/wowaddons.js:166
+#: assets/js/wowaddons.js:163
+#: assets/js/wowaddons.js:175
 msgid "Apply"
 msgstr ""
 
-#: assets/js/wowaddons.js:161
+#: assets/js/wowaddons.js:163
 msgid "List Styles"
 msgstr ""
 
-#: assets/js/wowaddons.js:161
+#: assets/js/wowaddons.js:163
 msgid "Basic Lists"
 msgstr ""
 
-#: assets/js/wowaddons.js:161
+#: assets/js/wowaddons.js:163
 msgid "Bullet List"
 msgstr ""
 
-#: assets/js/wowaddons.js:161
+#: assets/js/wowaddons.js:163
 msgid "1."
 msgstr ""
 
-#: assets/js/wowaddons.js:161
+#: assets/js/wowaddons.js:163
 msgid "Numbered List"
 msgstr ""
 
-#: assets/js/wowaddons.js:161
+#: assets/js/wowaddons.js:163
 msgid "List Actions"
 msgstr ""
 
-#: assets/js/wowaddons.js:161
+#: assets/js/wowaddons.js:163
 msgid "Decrease Indent"
 msgstr ""
 
-#: assets/js/wowaddons.js:161
+#: assets/js/wowaddons.js:163
 msgid "Increase Indent"
 msgstr ""
 
-#: assets/js/wowaddons.js:161
+#: assets/js/wowaddons.js:163
 msgid "Split List Item"
 msgstr ""
 
-#: assets/js/wowaddons.js:161
+#: assets/js/wowaddons.js:163
 msgid "Remove List"
 msgstr ""
 
 #. translators: 1: number of rows, 2: number of columns
-#: assets/js/wowaddons.js:162
+#: assets/js/wowaddons.js:164
 msgid "%1$d x %2$d Table"
 msgstr ""
 
-#: assets/js/wowaddons.js:162
+#: assets/js/wowaddons.js:164
 msgid "Select table size"
 msgstr ""
 
-#: assets/js/wowaddons.js:162
+#: assets/js/wowaddons.js:164
 msgid "Insert Table"
 msgstr ""
 
-#: assets/js/wowaddons.js:162
+#: assets/js/wowaddons.js:164
 msgid "Row/Column Options"
 msgstr ""
 
-#: assets/js/wowaddons.js:162
+#: assets/js/wowaddons.js:164
 msgid "Add Row Above"
 msgstr ""
 
-#: assets/js/wowaddons.js:162
+#: assets/js/wowaddons.js:164
 msgid "Add Row Below"
 msgstr ""
 
-#: assets/js/wowaddons.js:162
+#: assets/js/wowaddons.js:164
 msgid "Add Column Left"
 msgstr ""
 
-#: assets/js/wowaddons.js:162
+#: assets/js/wowaddons.js:164
 msgid "Add Column Right"
 msgstr ""
 
-#: assets/js/wowaddons.js:162
+#: assets/js/wowaddons.js:164
 msgid "Delete Row"
 msgstr ""
 
-#: assets/js/wowaddons.js:162
+#: assets/js/wowaddons.js:164
 msgid "Delete Column"
 msgstr ""
 
-#: assets/js/wowaddons.js:162
+#: assets/js/wowaddons.js:164
 msgid "Cell Operations"
 msgstr ""
 
-#: assets/js/wowaddons.js:162
+#: assets/js/wowaddons.js:164
 msgid "Merge Cells"
 msgstr ""
 
-#: assets/js/wowaddons.js:162
+#: assets/js/wowaddons.js:164
 msgid "Split Cell"
 msgstr ""
 
-#: assets/js/wowaddons.js:162
+#: assets/js/wowaddons.js:164
 msgid "Toggle Header Row"
 msgstr ""
 
-#: assets/js/wowaddons.js:162
+#: assets/js/wowaddons.js:164
 msgid "Toggle Header Column"
 msgstr ""
 
-#: assets/js/wowaddons.js:162
+#: assets/js/wowaddons.js:164
 msgid "Delete Table"
 msgstr ""
 
-#: assets/js/wowaddons.js:162
+#: assets/js/wowaddons.js:164
 msgid "Undo (Ctrl+Z)"
 msgstr ""
 
-#: assets/js/wowaddons.js:162
+#: assets/js/wowaddons.js:164
 msgid "Redo (Ctrl+Y)"
 msgstr ""
 
-#: assets/js/wowaddons.js:162
+#: assets/js/wowaddons.js:164
 msgid "Enter HTML code here…"
 msgstr ""
 
-#: assets/js/wowaddons.js:162
+#: assets/js/wowaddons.js:164
 msgid "Loading editor…"
 msgstr ""
 
-#: assets/js/wowaddons.js:162
+#: assets/js/wowaddons.js:164
 msgid "Content Editor"
 msgstr ""
 
-#: assets/js/wowaddons.js:162
+#: assets/js/wowaddons.js:164
 msgid "Popup Content Editor"
 msgstr ""
 
-#: assets/js/wowaddons.js:162
+#: assets/js/wowaddons.js:164
 msgid "Disable Specific Dates"
 msgstr ""
 
-#: assets/js/wowaddons.js:162
+#: assets/js/wowaddons.js:164
 msgid "Add Date"
 msgstr ""
 
-#: assets/js/wowaddons.js:162
+#: assets/js/wowaddons.js:164
 msgid "Min Date"
 msgstr ""
 
-#: assets/js/wowaddons.js:162
+#: assets/js/wowaddons.js:164
 msgid "None"
 msgstr ""
 
-#: assets/js/wowaddons.js:162
+#: assets/js/wowaddons.js:164
 msgid "Current Day"
 msgstr ""
 
-#: assets/js/wowaddons.js:162
+#: assets/js/wowaddons.js:164
 msgid "Custom"
 msgstr ""
 
-#: assets/js/wowaddons.js:162
+#: assets/js/wowaddons.js:164
 msgid "Max Date"
 msgstr ""
 
-#: assets/js/wowaddons.js:162
+#: assets/js/wowaddons.js:164
 msgid "Height"
 msgstr ""
 
-#: assets/js/wowaddons.js:162
+#: assets/js/wowaddons.js:164
+#: assets/js/wowaddons.js:172
 msgid "Width"
 msgstr ""
 
-#: assets/js/wowaddons.js:162
+#: assets/js/wowaddons.js:164
 msgid "Formula cannot be empty."
 msgstr ""
 
-#: assets/js/wowaddons.js:162
+#: assets/js/wowaddons.js:164
 msgid "Formula contains invalid characters."
 msgstr ""
 
-#: assets/js/wowaddons.js:162
+#: assets/js/wowaddons.js:164
 msgid "Value is not a valid number."
 msgstr ""
 
-#: assets/js/wowaddons.js:162
+#: assets/js/wowaddons.js:164
 msgid "Invalid formula."
 msgstr ""
 
-#: assets/js/wowaddons.js:162
+#: assets/js/wowaddons.js:164
 msgid "Processed formula is empty."
 msgstr ""
 
-#: assets/js/wowaddons.js:162
+#: assets/js/wowaddons.js:164
 msgid "Calculation resulted in a non-numeric or invalid value."
 msgstr ""
 
-#: assets/js/wowaddons.js:162
+#: assets/js/wowaddons.js:164
 msgid "Calculation resulted in an infinite value, returning 0."
 msgstr ""
 
-#: assets/js/wowaddons.js:162
+#: assets/js/wowaddons.js:164
 msgid "Calculation error:"
 msgstr ""
 
-#: assets/js/wowaddons.js:162
+#: assets/js/wowaddons.js:164
 msgid "Custom Formula"
 msgstr ""
 
-#: assets/js/wowaddons.js:162
+#: assets/js/wowaddons.js:164
 msgid "Example 1:"
 msgstr ""
 
-#: assets/js/wowaddons.js:162
+#: assets/js/wowaddons.js:164
 msgid "Example 2:"
 msgstr ""
 
-#: assets/js/wowaddons.js:162
+#: assets/js/wowaddons.js:164
 msgid "Add Variables to Formula"
 msgstr ""
 
-#: assets/js/wowaddons.js:162
+#: assets/js/wowaddons.js:164
 msgid "Product Price"
 msgstr ""
 
-#: assets/js/wowaddons.js:162
+#: assets/js/wowaddons.js:164
 msgid "Addon Field"
 msgstr ""
 
-#: assets/js/wowaddons.js:162
+#. translators: %s: minimum character count
+#: assets/js/wowaddons.js:165
+msgid "Maximum character must be at least %s."
+msgstr ""
+
+#: assets/js/wowaddons.js:165
+#: assets/js/wowaddons.js:171
 msgid "Minimum Character"
 msgstr ""
 
-#: assets/js/wowaddons.js:162
+#: assets/js/wowaddons.js:165
+#: assets/js/wowaddons.js:171
 msgid "Maximum Character"
 msgstr ""
 
-#: assets/js/wowaddons.js:162
+#: assets/js/wowaddons.js:165
 msgid "Flag Style"
 msgstr ""
 
-#: assets/js/wowaddons.js:162
+#: assets/js/wowaddons.js:165
 msgid "Default Country"
 msgstr ""
 
-#: assets/js/wowaddons.js:162
+#: assets/js/wowaddons.js:165
 msgid "Country selected when the field first loads."
 msgstr ""
 
-#: assets/js/wowaddons.js:162
+#. translators: %s: minimum value
+#: assets/js/wowaddons.js:166
+msgid "Maximum value must be at least %s."
+msgstr ""
+
+#: assets/js/wowaddons.js:166
+msgid "Steps must be greater than 0."
+msgstr ""
+
+#. translators: %s: difference between maximum and minimum
+#: assets/js/wowaddons.js:167
+msgid "Steps cannot be more than %s (maximum - minimum)."
+msgstr ""
+
+#: assets/js/wowaddons.js:167
 msgid "Enable PostFix"
 msgstr ""
 
-#: assets/js/wowaddons.js:162
+#: assets/js/wowaddons.js:167
 msgid "PostFix Text"
 msgstr ""
 
-#: assets/js/wowaddons.js:162
+#: assets/js/wowaddons.js:167
+#: assets/js/wowaddons.js:171
 msgid "Minimum Value"
 msgstr ""
 
-#: assets/js/wowaddons.js:162
+#: assets/js/wowaddons.js:167
+#: assets/js/wowaddons.js:171
 msgid "Maximum Value"
 msgstr ""
 
-#: assets/js/wowaddons.js:162
+#: assets/js/wowaddons.js:167
+#: assets/js/wowaddons.js:171
 msgid "Steps"
 msgstr ""
 
-#: assets/js/wowaddons.js:162
+#: assets/js/wowaddons.js:167
+#: assets/js/wowaddons.js:171
 msgid "Default Value"
 msgstr ""
 
-#: assets/js/wowaddons.js:162
+#. translators: 1: minimum value, 2: maximum value
+#: assets/js/wowaddons.js:168
+msgid "Default value must be between %1$s and %2$s."
+msgstr ""
+
+#. translators: %s: minimum value
+#: assets/js/wowaddons.js:169
+msgid "Default value must be at least %s."
+msgstr ""
+
+#. translators: %s: maximum value
+#: assets/js/wowaddons.js:170
+msgid "Default value must be at most %s."
+msgstr ""
+
+#. translators: 1: step value, 2: starting value
+#: assets/js/wowaddons.js:171
+msgid "Default value must match the step of %1$s, counted from %2$s."
+msgstr ""
+
+#: assets/js/wowaddons.js:171
 msgid "Enable Min/Max Restriction"
 msgstr ""
 
-#: assets/js/wowaddons.js:162
+#: assets/js/wowaddons.js:171
 msgid "Row"
 msgstr ""
 
-#: assets/js/wowaddons.js:162
+#: assets/js/wowaddons.js:171
 msgid "Placeholder"
 msgstr ""
 
-#: assets/js/wowaddons.js:162
-msgid "Merge Variation Products into one product"
+#. translators: %s: minimum number of files
+#: assets/js/wowaddons.js:172
+msgid "Maximum number of files must be at least %s."
 msgstr ""
 
-#: assets/js/wowaddons.js:162
-msgid "Update product image on selection"
-msgstr ""
-
-#: assets/js/wowaddons.js:162
+#: assets/js/wowaddons.js:172
 msgid "Upload Text"
 msgstr ""
 
-#: assets/js/wowaddons.js:162
+#: assets/js/wowaddons.js:172
 msgid "Drag & Drop Text"
 msgstr ""
 
-#: assets/js/wowaddons.js:162
+#: assets/js/wowaddons.js:172
 msgid "Maximum File Size (MB)"
 msgstr ""
 
-#: assets/js/wowaddons.js:162
+#: assets/js/wowaddons.js:172
 msgid "Error Message"
 msgstr ""
 
-#: assets/js/wowaddons.js:162
+#: assets/js/wowaddons.js:172
 msgid "File Size Prefix Text"
 msgstr ""
 
-#: assets/js/wowaddons.js:162
+#: assets/js/wowaddons.js:172
 msgid "Minimum Number of Files"
 msgstr ""
 
-#: assets/js/wowaddons.js:162
+#: assets/js/wowaddons.js:172
 msgid "Maximum Number of Files"
 msgstr ""
 
-#: assets/js/wowaddons.js:162
+#: assets/js/wowaddons.js:172
 msgid "File Number Prefix Text"
 msgstr ""
 
-#: assets/js/wowaddons.js:162
+#: assets/js/wowaddons.js:172
 msgid "Allowed File Types"
 msgstr ""
 
-#: assets/js/wowaddons.js:162
+#: assets/js/wowaddons.js:172
 msgid "Allowed Type Prefix Text"
 msgstr ""
 
-#: assets/js/wowaddons.js:162
-msgid "Image Style"
-msgstr ""
-
-#: assets/js/wowaddons.js:162
-msgid "Normal"
-msgstr ""
-
-#: assets/js/wowaddons.js:162
-msgid "Circle"
-msgstr ""
-
-#: assets/js/wowaddons.js:162
+#: assets/js/wowaddons.js:172
 msgid "Fixed Height"
 msgstr ""
 
-#: assets/js/wowaddons.js:162
+#: assets/js/wowaddons.js:172
 msgid "Columns"
 msgstr ""
 
-#: assets/js/wowaddons.js:162
+#: assets/js/wowaddons.js:172
 msgid "Price Position"
 msgstr ""
 
-#: assets/js/wowaddons.js:162
+#: assets/js/wowaddons.js:172
 msgid "Text Transform"
 msgstr ""
 
-#: assets/js/wowaddons.js:162
-msgid "Image Styles"
-msgstr ""
-
-#: assets/js/wowaddons.js:162
-msgid "Border Radius"
-msgstr ""
-
-#: assets/js/wowaddons.js:162
-msgid "Visibility"
-msgstr ""
-
-#: assets/js/wowaddons.js:162
-msgid "Always"
-msgstr ""
-
-#: assets/js/wowaddons.js:162
-msgid "Show on Hover"
-msgstr ""
-
-#: assets/js/wowaddons.js:162
-msgid "Hide on Hover"
-msgstr ""
-
-#: assets/js/wowaddons.js:162
-msgid "Overlay Color"
-msgstr ""
-
-#: assets/js/wowaddons.js:162
-msgid "Overlay Background"
-msgstr ""
-
-#: assets/js/wowaddons.js:162
-msgid "Enable Image Preview"
-msgstr ""
-
-#: assets/js/wowaddons.js:162
+#: assets/js/wowaddons.js:172
 msgid "Class"
 msgstr ""
 
-#: assets/js/wowaddons.js:162
-msgid "Skip tour"
-msgstr ""
-
-#. translators: 1: current step number, 2: total steps.
-#: assets/js/wowaddons.js:163
-msgid "Step %1$d of %2$d"
-msgstr ""
-
-#: assets/js/wowaddons.js:163
-msgid "Next"
-msgstr ""
-
-#: assets/js/wowaddons.js:163
-msgid "Back"
-msgstr ""
-
-#: assets/js/wowaddons.js:163
-msgid "Browse Elements"
-msgstr ""
-
-#: assets/js/wowaddons.js:163
-msgid "Search elements…"
-msgstr ""
-
-#: assets/js/wowaddons.js:163
+#: assets/js/wowaddons.js:172
 msgid "Input"
 msgstr ""
 
-#: assets/js/wowaddons.js:163
+#: assets/js/wowaddons.js:172
 msgid "Selection"
 msgstr ""
 
-#: assets/js/wowaddons.js:163
+#: assets/js/wowaddons.js:172
 msgid "Media & Content"
 msgstr ""
 
-#: assets/js/wowaddons.js:163
+#: assets/js/wowaddons.js:172
 msgid "Advanced"
 msgstr ""
 
-#: assets/js/wowaddons.js:163
+#: assets/js/wowaddons.js:172
 msgid "Layout"
 msgstr ""
 
-#: assets/js/wowaddons.js:163
-#: assets/js/wowaddons.js:166
+#: assets/js/wowaddons.js:172
+#: assets/js/wowaddons.js:175
 msgid "Action"
 msgstr ""
 
-#: assets/js/wowaddons.js:163
+#: assets/js/wowaddons.js:172
 msgid "Add New Field"
 msgstr ""
 
 #. translators: %d: number of field types selected to add.
-#: assets/js/wowaddons.js:164
+#: assets/js/wowaddons.js:173
 msgid "Add %d Field"
 msgid_plural "Add %d Fields"
 msgstr[0] ""
 msgstr[1] ""
 
-#: assets/js/wowaddons.js:164
+#: assets/js/wowaddons.js:173
 msgid "Add Fields"
 msgstr ""
 
-#: assets/js/wowaddons.js:164
+#: assets/js/wowaddons.js:173
 msgid "Conditions"
 msgstr ""
 
 #. translators: 1: field label, 2: "Any" or "All", 3: number of rules
-#: assets/js/wowaddons.js:165
+#: assets/js/wowaddons.js:174
 msgid "<medium>Show { %1$s }</medium> if <medium>%2$s</medium> of these <medium>%3$d</medium> rules match:"
 msgstr ""
 
 #. translators: 1: field label, 2: "Any" or "All", 3: number of rules
-#: assets/js/wowaddons.js:166
+#: assets/js/wowaddons.js:175
 msgid "<medium>Hide { %1$s }</medium> if <medium>%2$s</medium> of these <medium>%3$d</medium> rules match:"
 msgstr ""
 
-#: assets/js/wowaddons.js:166
+#: assets/js/wowaddons.js:175
 msgid "Any Choice"
 msgstr ""
 
-#: assets/js/wowaddons.js:166
+#: assets/js/wowaddons.js:175
 msgid "Unknown field"
 msgstr ""
 
-#: assets/js/wowaddons.js:166
+#: assets/js/wowaddons.js:175
 msgid "True"
 msgstr ""
 
-#: assets/js/wowaddons.js:166
+#: assets/js/wowaddons.js:175
 msgid "False"
 msgstr ""
 
-#: assets/js/wowaddons.js:166
+#: assets/js/wowaddons.js:175
 msgid "No rules configured yet."
 msgstr ""
 
-#: assets/js/wowaddons.js:166
+#: assets/js/wowaddons.js:175
 msgid "Edit Conditions"
 msgstr ""
 
-#: assets/js/wowaddons.js:166
-msgid "Add field here"
+#: assets/js/wowaddons.js:175
+msgid "+ Add Option"
 msgstr ""
 
-#: assets/js/wowaddons.js:166
+#: assets/js/wowaddons.js:175
 msgid "Collapse"
 msgstr ""
 
-#: assets/js/wowaddons.js:166
+#: assets/js/wowaddons.js:175
 msgid "Expand"
 msgstr ""
 
-#: assets/js/wowaddons.js:166
+#: assets/js/wowaddons.js:175
 msgid "Condition"
 msgstr ""
 
-#: assets/js/wowaddons.js:166
-msgid "Personalizer"
-msgstr ""
-
-#: assets/js/wowaddons.js:166
-#: assets/js/wowaddons.js:167
+#: assets/js/wowaddons.js:175
+#: assets/js/wowaddons.js:176
 msgid "Edit"
 msgstr ""
 
-#: assets/js/wowaddons.js:166
-#: assets/js/wowaddons.js:167
+#: assets/js/wowaddons.js:175
+#: assets/js/wowaddons.js:176
 msgid "Duplicate"
 msgstr ""
 
-#: assets/js/wowaddons.js:166
-#: assets/js/wowaddons.js:167
+#: assets/js/wowaddons.js:175
+#: assets/js/wowaddons.js:176
 msgid "Delete"
 msgstr ""
 
-#: assets/js/wowaddons.js:166
+#: assets/js/wowaddons.js:175
 msgid "Delete field"
 msgstr ""
 
-#: assets/js/wowaddons.js:166
+#: assets/js/wowaddons.js:175
 msgid "Are you sure you want to delete this field?"
 msgstr ""
 
-#: assets/js/wowaddons.js:166
+#: assets/js/wowaddons.js:175
 msgid "Add Option"
 msgstr ""
 
-#: assets/js/wowaddons.js:166
+#: assets/js/wowaddons.js:175
 msgid "Delete fields"
 msgstr ""
 
-#: assets/js/wowaddons.js:166
+#: assets/js/wowaddons.js:175
 msgid "Are you sure you want to delete the selected fields?"
 msgstr ""
 
-#: assets/js/wowaddons.js:166
+#: assets/js/wowaddons.js:175
 msgid "No options added yet."
 msgstr ""
 
-#: assets/js/wowaddons.js:166
+#: assets/js/wowaddons.js:175
 msgid "Add your first field to start building your option."
 msgstr ""
 
-#: assets/js/wowaddons.js:166
+#: assets/js/wowaddons.js:175
 msgid "Font Size"
 msgstr ""
 
-#: assets/js/wowaddons.js:166
+#: assets/js/wowaddons.js:175
 msgid "Line Height"
 msgstr ""
 
-#: assets/js/wowaddons.js:166
+#: assets/js/wowaddons.js:175
 msgid "Letter Spacing"
 msgstr ""
 
-#: assets/js/wowaddons.js:166
+#: assets/js/wowaddons.js:175
 msgid "Font Weight"
 msgstr ""
 
-#: assets/js/wowaddons.js:166
+#: assets/js/wowaddons.js:175
 msgid "Font Style"
 msgstr ""
 
-#: assets/js/wowaddons.js:166
+#: assets/js/wowaddons.js:175
 msgid "Text Decoration"
 msgstr ""
 
-#: assets/js/wowaddons.js:166
+#: assets/js/wowaddons.js:175
 msgid "Italic"
 msgstr ""
 
-#: assets/js/wowaddons.js:166
+#: assets/js/wowaddons.js:175
 msgid "Underline"
 msgstr ""
 
-#: assets/js/wowaddons.js:166
+#: assets/js/wowaddons.js:175
 msgid "Line through"
 msgstr ""
 
-#: assets/js/wowaddons.js:166
+#: assets/js/wowaddons.js:175
+msgid "Option Fields"
+msgstr ""
+
+#: assets/js/wowaddons.js:175
 msgid "Assign Products"
 msgstr ""
 
-#: assets/js/wowaddons.js:166
+#: assets/js/wowaddons.js:175
 msgid "Assign Product"
 msgstr ""
 
-#: assets/js/wowaddons.js:166
+#: assets/js/wowaddons.js:175
 msgid "Search…"
 msgstr ""
 
-#: assets/js/wowaddons.js:166
+#: assets/js/wowaddons.js:175
 msgid "Exclution"
 msgstr ""
 
-#: assets/js/wowaddons.js:166
+#: assets/js/wowaddons.js:175
 msgid "(Optional)"
 msgstr ""
 
-#: assets/js/wowaddons.js:166
+#: assets/js/wowaddons.js:175
 msgid "Exclude Specific Products"
 msgstr ""
 
-#: assets/js/wowaddons.js:166
+#: assets/js/wowaddons.js:175
 msgid "Search products…"
 msgstr ""
 
-#: assets/js/wowaddons.js:166
+#: assets/js/wowaddons.js:175
 msgid "Preview"
 msgstr ""
 
-#: assets/js/wowaddons.js:166
-msgid "Your Add-on is Live!"
-msgstr ""
-
-#: assets/js/wowaddons.js:166
-msgid "Your add-on has been published successfully. Preview it on your product page to see how customers will experience it."
-msgstr ""
-
-#: assets/js/wowaddons.js:166
-msgid "Continue Editing"
-msgstr ""
-
-#: assets/js/wowaddons.js:166
-msgid "Preview Product"
-msgstr ""
-
-#: assets/js/wowaddons.js:166
+#: assets/js/wowaddons.js:175
 msgid "Please choose at least one product."
 msgstr ""
 
-#: assets/js/wowaddons.js:166
+#: assets/js/wowaddons.js:175
 msgid "You have unsaved changes. Save Before leave. If you want to discard changes, click \"Discard & Exit\"."
 msgstr ""
 
-#: assets/js/wowaddons.js:166
+#: assets/js/wowaddons.js:175
 msgid "Confirm"
 msgstr ""
 
-#: assets/js/wowaddons.js:166
+#: assets/js/wowaddons.js:175
 msgid "Discard & Exit"
 msgstr ""
 
-#: assets/js/wowaddons.js:166
+#: assets/js/wowaddons.js:175
 msgid "Save & Exit"
 msgstr ""
 
-#: assets/js/wowaddons.js:166
+#: assets/js/wowaddons.js:175
 msgid "Title Required"
 msgstr ""
 
-#: assets/js/wowaddons.js:166
+#: assets/js/wowaddons.js:175
 msgid "Please enter a title for this option set before saving."
 msgstr ""
 
-#: assets/js/wowaddons.js:166
+#: assets/js/wowaddons.js:175
 msgid "OK"
 msgstr ""
 
-#: assets/js/wowaddons.js:166
+#: assets/js/wowaddons.js:175
 msgid "Exit"
 msgstr ""
 
-#: assets/js/wowaddons.js:166
+#: assets/js/wowaddons.js:175
 msgid "Enter Option Set Name"
 msgstr ""
 
 #. translators: %s: assigned product type label, e.g. "All Products"
-#: assets/js/wowaddons.js:167
+#: assets/js/wowaddons.js:176
 msgid "Assign Product: %s"
 msgstr ""
 
-#: assets/js/wowaddons.js:167
+#: assets/js/wowaddons.js:176
 msgid "Global Style"
 msgstr ""
 
-#: assets/js/wowaddons.js:167
+#: assets/js/wowaddons.js:176
 msgid "Save as Draft"
 msgstr ""
 
-#: assets/js/wowaddons.js:167
+#: assets/js/wowaddons.js:176
 msgid "Publish"
 msgstr ""
 
-#: assets/js/wowaddons.js:167
+#: assets/js/wowaddons.js:176
 msgid "More save options"
 msgstr ""
 
-#: assets/js/wowaddons.js:167
+#: assets/js/wowaddons.js:176
 msgid "Switch to Draft"
 msgstr ""
 
-#: assets/js/wowaddons.js:167
+#: assets/js/wowaddons.js:176
 msgid "Import Lists"
 msgstr ""
 
-#: assets/js/wowaddons.js:167
+#: assets/js/wowaddons.js:176
 msgid "Fields"
 msgstr ""
 
-#: assets/js/wowaddons.js:167
+#: assets/js/wowaddons.js:176
 msgid "Uploading:"
 msgstr ""
 
-#: assets/js/wowaddons.js:167
+#: assets/js/wowaddons.js:176
 msgid "Select at least item from the list"
 msgstr ""
 
-#: assets/js/wowaddons.js:167
+#: assets/js/wowaddons.js:176
 msgid "Import Selected"
 msgstr ""
 
-#: assets/js/wowaddons.js:167
+#: assets/js/wowaddons.js:176
 msgid "There is nothing to import in this file."
 msgstr ""
 
-#: assets/js/wowaddons.js:167
+#: assets/js/wowaddons.js:176
 msgid "Invalid JSON file. Please upload a valid JSON file."
 msgstr ""
 
-#: assets/js/wowaddons.js:167
+#: assets/js/wowaddons.js:176
 msgid "Import"
 msgstr ""
 
-#: assets/js/wowaddons.js:167
+#: assets/js/wowaddons.js:176
 msgid "Assigned Product"
 msgstr ""
 
-#: assets/js/wowaddons.js:167
+#: assets/js/wowaddons.js:176
 msgid "Options Applied"
 msgstr ""
 
-#: assets/js/wowaddons.js:167
+#: assets/js/wowaddons.js:176
 msgid "Active"
 msgstr ""
 
-#: assets/js/wowaddons.js:167
+#: assets/js/wowaddons.js:176
 msgid "Deactivate"
 msgstr ""
 
-#: assets/js/wowaddons.js:167
+#: assets/js/wowaddons.js:176
 msgid "Export"
 msgstr ""
 
-#: assets/js/wowaddons.js:167
+#: assets/js/wowaddons.js:176
 msgid "Confirm Export"
 msgstr ""
 
-#: assets/js/wowaddons.js:167
+#: assets/js/wowaddons.js:176
 msgid "Are you sure you want to export these options?"
 msgstr ""
 
-#: assets/js/wowaddons.js:167
+#: assets/js/wowaddons.js:176
 msgid "Are you sure you want to export this option?"
 msgstr ""
 
-#: assets/js/wowaddons.js:167
+#: assets/js/wowaddons.js:176
 msgid "No"
 msgstr ""
 
-#: assets/js/wowaddons.js:167
+#: assets/js/wowaddons.js:176
 msgid "Yes, Export"
 msgstr ""
 
-#: assets/js/wowaddons.js:167
+#: assets/js/wowaddons.js:176
 msgid "Confirm Duplication"
 msgstr ""
 
-#: assets/js/wowaddons.js:167
+#: assets/js/wowaddons.js:176
 msgid "Are you sure you want to duplicate this option?"
 msgstr ""
 
-#: assets/js/wowaddons.js:167
+#: assets/js/wowaddons.js:176
 msgid "Yes, Duplicate"
 msgstr ""
 
-#: assets/js/wowaddons.js:167
+#: assets/js/wowaddons.js:176
 msgid "Confirm Deletion"
 msgstr ""
 
-#: assets/js/wowaddons.js:167
+#: assets/js/wowaddons.js:176
 msgid "Are you sure you want to delete these options? This action cannot be undone."
 msgstr ""
 
-#: assets/js/wowaddons.js:167
+#: assets/js/wowaddons.js:176
 msgid "Are you sure you want to delete this option? This action cannot be undone."
 msgstr ""
 
-#: assets/js/wowaddons.js:167
+#: assets/js/wowaddons.js:176
 msgid "Yes, Delete"
 msgstr ""
 
-#: assets/js/wowaddons.js:167
+#: assets/js/wowaddons.js:176
 msgid "Woocommerce Product Addons"
 msgstr ""
 
-#: assets/js/wowaddons.js:167
+#: assets/js/wowaddons.js:176
 msgid "Join Our Community"
 msgstr ""
 
-#: assets/js/wowaddons.js:167
+#: assets/js/wowaddons.js:176
 msgid "Join the WowAddons community to connect with other users and share your experience with everyone"
 msgstr ""
 
-#: assets/js/wowaddons.js:167
+#: assets/js/wowaddons.js:176
 msgid "Join The Community"
 msgstr ""
 
-#: assets/js/wowaddons.js:167
+#: assets/js/wowaddons.js:176
 msgid "Leave a review!"
 msgstr ""
 
-#: assets/js/wowaddons.js:167
-msgid "Love the features and functionalities of WowAddons - show your support by sharing a 5-star review."
+#: assets/js/wowaddons.js:176
+msgid "Enjoying WowAddons? A review on WordPress.org helps other store owners find it."
 msgstr ""
 
-#: assets/js/wowaddons.js:167
+#: assets/js/wowaddons.js:176
 msgid "Write a Review"
 msgstr ""
 
-#: assets/js/wowaddons.js:167
+#: assets/js/wowaddons.js:176
 msgid "Read Now"
 msgstr ""
 
-#: assets/js/wowaddons.js:167
+#: assets/js/wowaddons.js:176
 msgid "Beginner Tutorials"
 msgstr ""
 
-#: assets/js/wowaddons.js:167
+#: assets/js/wowaddons.js:176
 msgid "Watch Video"
 msgstr ""
 
-#: assets/js/wowaddons.js:167
+#: assets/js/wowaddons.js:176
 msgid "Our Blogs"
 msgstr ""
 
-#: assets/js/wowaddons.js:167
+#: assets/js/wowaddons.js:176
 msgid "See All Blogs"
 msgstr ""
 
-#: assets/js/wowaddons.js:167
-msgid "Unlock Customizations without Boundaries"
+#: assets/js/wowaddons.js:176
+msgid "Customize Without Boundaries"
 msgstr ""
 
-#: assets/js/wowaddons.js:167
-msgid "Effortlessly add custom product options—text fields, images, swatches, and more!"
+#: assets/js/wowaddons.js:176
+msgid "Effortlessly add custom product options—text fields, dropdowns, date pickers, and more!"
 msgstr ""
 
-#: assets/js/wowaddons.js:167
+#: assets/js/wowaddons.js:176
 msgid "WowOptions Badge"
 msgstr ""
 
-#: assets/js/wowaddons.js:167
+#: assets/js/wowaddons.js:176
 msgid "Resources"
 msgstr ""
 
-#: assets/js/wowaddons.js:167
+#: assets/js/wowaddons.js:176
 msgid "Advanced Formula Field"
 msgstr ""
 
-#: assets/js/wowaddons.js:167
+#: assets/js/wowaddons.js:176
 msgid "Set dynamic prices based on selections, quantities, or field values."
 msgstr ""
 
-#: assets/js/wowaddons.js:167
+#: assets/js/wowaddons.js:176
 msgid "Show discounted addon prices alongside the original price."
 msgstr ""
 
-#: assets/js/wowaddons.js:167
+#: assets/js/wowaddons.js:176
 msgid "Font Picker Field"
 msgstr ""
 
-#: assets/js/wowaddons.js:167
+#: assets/js/wowaddons.js:176
 msgid "Let customers choose fonts when personalizing their products."
 msgstr ""
 
-#: assets/js/wowaddons.js:167
+#: assets/js/wowaddons.js:176
 msgid "Add Image to Options"
 msgstr ""
 
-#: assets/js/wowaddons.js:167
+#: assets/js/wowaddons.js:176
 msgid "Add images to options so customers can see what they’re selecting."
 msgstr ""
 
-#: assets/js/wowaddons.js:167
+#: assets/js/wowaddons.js:176
 msgid "Advanced Color Swatches Field"
 msgstr ""
 
-#: assets/js/wowaddons.js:167
+#: assets/js/wowaddons.js:176
 msgid "Let customers choose colors with visual swatches."
 msgstr ""
 
-#: assets/js/wowaddons.js:167
+#: assets/js/wowaddons.js:176
 msgid "Repeater"
 msgstr ""
 
-#: assets/js/wowaddons.js:167
+#: assets/js/wowaddons.js:176
 msgid "Let customers add the same option multiple times when needed."
 msgstr ""
 
-#: assets/js/wowaddons.js:167
+#: assets/js/wowaddons.js:176
 msgid "Advanced Image Swatches Field"
 msgstr ""
 
-#: assets/js/wowaddons.js:167
+#: assets/js/wowaddons.js:176
 msgid "Let customers select options using images instead of text-only choices."
 msgstr ""
 
-#: assets/js/wowaddons.js:167
+#: assets/js/wowaddons.js:176
 msgid "Apply the same price across different option selections."
 msgstr ""
 
-#: assets/js/wowaddons.js:167
+#: assets/js/wowaddons.js:176
 msgid "Advanced Buttons Field"
 msgstr ""
 
-#: assets/js/wowaddons.js:167
+#: assets/js/wowaddons.js:176
 msgid "Give customers clear, clickable buttons for selecting product options."
 msgstr ""
 
-#: assets/js/wowaddons.js:167
+#: assets/js/wowaddons.js:176
 msgid "Add helpful descriptions or tooltips to explain each option."
 msgstr ""
 
-#: assets/js/wowaddons.js:167
+#: assets/js/wowaddons.js:176
 msgid "Let customers easily choose the quantity of an addon or option."
 msgstr ""
 
-#: assets/js/wowaddons.js:167
-msgid "URL Key"
-msgstr ""
-
-#: assets/js/wowaddons.js:167
+#: assets/js/wowaddons.js:176
 msgid "Pre-fill addon fields via URLs to share links with selected options."
 msgstr ""
 
-#: assets/js/wowaddons.js:167
+#: assets/js/wowaddons.js:176
 msgid "Products Field"
 msgstr ""
 
-#: assets/js/wowaddons.js:167
+#: assets/js/wowaddons.js:176
 msgid "Cross sell by recommending complementary products."
 msgstr ""
 
-#: assets/js/wowaddons.js:167
-msgid "More File Upload Types"
-msgstr ""
-
-#: assets/js/wowaddons.js:167
+#: assets/js/wowaddons.js:176
 msgid "Accept a wider range of file types for customer uploads."
 msgstr ""
 
-#: assets/js/wowaddons.js:167
+#: assets/js/wowaddons.js:176
 msgid "Image Swatches"
 msgstr ""
 
-#: assets/js/wowaddons.js:167
+#: assets/js/wowaddons.js:176
 msgid "Let customers choose product options using visual image swatches, making it easier to understand and compare different choices."
 msgstr ""
 
-#: assets/js/wowaddons.js:167
+#: assets/js/wowaddons.js:176
 msgid "Visual Option Selection"
 msgstr ""
 
-#: assets/js/wowaddons.js:167
+#: assets/js/wowaddons.js:176
 msgid "Better Comparison"
 msgstr ""
 
-#: assets/js/wowaddons.js:167
+#: assets/js/wowaddons.js:176
 msgid "Easier & More Flexible Choices"
 msgstr ""
 
-#: assets/js/wowaddons.js:167
+#: assets/js/wowaddons.js:176
 msgid "Let customers choose how many units of an addon they want, giving them more control when adding multiple quantities of the same option."
 msgstr ""
 
-#: assets/js/wowaddons.js:167
+#: assets/js/wowaddons.js:176
 msgid "Show a discounted addon price alongside the original price, making offers visible and helping recognize savings."
 msgstr ""
 
-#: assets/js/wowaddons.js:167
+#: assets/js/wowaddons.js:176
 msgid "Keep the addon price consistent across different selections when you want every option to have the same cost."
 msgstr ""
 
-#: assets/js/wowaddons.js:167
+#: assets/js/wowaddons.js:176
 msgid "Let customers add multiple sets of the same addon fields with an “Add Another” button. This allows them to enter different values for the same fields."
 msgstr ""
 
-#: assets/js/wowaddons.js:167
+#: assets/js/wowaddons.js:176
 msgid "Product Field"
 msgstr ""
 
-#: assets/js/wowaddons.js:167
+#: assets/js/wowaddons.js:176
 msgid "Recommend complementary products as add-on options, giving customers relevant products to add to their order."
 msgstr ""
 
-#: assets/js/wowaddons.js:167
+#: assets/js/wowaddons.js:176
 msgid "Relevant Product Recommendations"
 msgstr ""
 
-#: assets/js/wowaddons.js:167
+#: assets/js/wowaddons.js:176
 msgid "Easy Add-On Purchases"
 msgstr ""
 
-#: assets/js/wowaddons.js:167
+#: assets/js/wowaddons.js:176
 msgid "More Cross-Sell Opportunities"
 msgstr ""
 
-#: assets/js/wowaddons.js:167
+#: assets/js/wowaddons.js:176
 msgid "Add Images to Product Addons"
 msgstr ""
 
-#: assets/js/wowaddons.js:167
+#: assets/js/wowaddons.js:176
 msgid "Make add-on options easier to understand with images, helping customers compare choices and select confidently."
 msgstr ""
 
-#: assets/js/wowaddons.js:167
+#: assets/js/wowaddons.js:176
 msgid "Pre-fill addon fields from product URLs to create personalized links and share pre-configured options."
 msgstr ""
 
-#: assets/js/wowaddons.js:167
+#: assets/js/wowaddons.js:176
 msgid "What’s the difference between the Free and Pro versions?"
 msgstr ""
 
-#: assets/js/wowaddons.js:167
+#: assets/js/wowaddons.js:176
 msgid "The Free version helps you create basic product add-ons, while Pro gives you more flexibility to build richer, more engaging customization experiences that can help customers make confident purchase decisions and drive more conversions."
 msgstr ""
 
-#: assets/js/wowaddons.js:167
+#: assets/js/wowaddons.js:176
 msgid "Is WowAddons Pro right for my store?"
 msgstr ""
 
-#: assets/js/wowaddons.js:167
+#: assets/js/wowaddons.js:176
 msgid "If you want to offer more personalized products, create richer customization experiences, or give customers more control over their purchases, WowAddons Pro gives you more flexibility than the free version."
 msgstr ""
 
-#: assets/js/wowaddons.js:167
+#: assets/js/wowaddons.js:176
 msgid "Will my existing product customizations be affected when I upgrade?"
 msgstr ""
 
-#: assets/js/wowaddons.js:167
+#: assets/js/wowaddons.js:176
 msgid "Upgrading to Pro is designed to preserve your existing setup, so you can expand your customization options without starting everything from scratch."
 msgstr ""
 
-#: assets/js/wowaddons.js:167
+#: assets/js/wowaddons.js:176
 msgid "What kind of support do I get with Pro?"
 msgstr ""
 
-#: assets/js/wowaddons.js:167
+#: assets/js/wowaddons.js:176
 msgid "Pro includes premium support, so you can get assistance when you need help setting up or using the plugin."
 msgstr ""
 
-#: assets/js/wowaddons.js:167
+#: assets/js/wowaddons.js:176
 msgid "Upgrade WowAddons Pro"
 msgstr ""
 
-#: assets/js/wowaddons.js:167
-msgid "60+ 5-Star Reviews"
-msgstr ""
-
-#: assets/js/wowaddons.js:167
-msgid "Loved by WooCommerce store owners."
-msgstr ""
-
-#: assets/js/wowaddons.js:167
+#: assets/js/wowaddons.js:176
 msgid "14-Day Money-Back Guarantee"
 msgstr ""
 
-#: assets/js/wowaddons.js:167
+#: assets/js/wowaddons.js:176
 msgid "Try WowAddons Pro with confidence."
 msgstr ""
 
-#: assets/js/wowaddons.js:167
+#: assets/js/wowaddons.js:176
 msgid "Premium Support"
 msgstr ""
 
-#: assets/js/wowaddons.js:167
+#: assets/js/wowaddons.js:176
 msgid "Get help from experts when you need it."
 msgstr ""
 
-#: assets/js/wowaddons.js:167
+#: assets/js/wowaddons.js:176
 msgid "Give Customers More Ways to Personalize"
 msgstr ""
 
-#: assets/js/wowaddons.js:167
+#: assets/js/wowaddons.js:176
 msgid "Create richer product options with powerful fields, flexible styling, and more ways for customers to customize their purchases."
 msgstr ""
 
-#: assets/js/wowaddons.js:167
+#: assets/js/wowaddons.js:176
 msgid "Explore WowAddons Pro Features"
 msgstr ""
 
-#: assets/js/wowaddons.js:167
-msgid "Unlock advanced features designed to give you more control over every addons workflow."
+#: assets/js/wowaddons.js:176
+msgid "Add advanced features designed to give you more control over every addons workflow."
 msgstr ""
 
-#: assets/js/wowaddons.js:167
-msgid "Switch to the Pro version <em>and unlock</em> limitless possibilities."
+#: assets/js/wowaddons.js:176
+msgid "Switch to the Pro version <em>and add</em> limitless possibilities."
 msgstr ""
 
-#: assets/js/wowaddons.js:167
+#: assets/js/wowaddons.js:176
 msgid "Take a Peek Inside WowAddons Pro"
 msgstr ""
 
-#: assets/js/wowaddons.js:167
+#: assets/js/wowaddons.js:176
 msgid "Go beyond basic product addons with powerful fields and controls built to create richer, more flexible product customization experiences."
 msgstr ""
 
-#: assets/js/wowaddons.js:167
-msgid "Loved by Thousands of Store Owners"
-msgstr ""
-
-#: assets/js/wowaddons.js:167
-msgid "See what store owners have to say about their experience with WowAddons and how it helps them create better product customization experiences."
-msgstr ""
-
-#: assets/js/wowaddons.js:167
-msgid "5 out of 5 stars"
-msgstr ""
-
-#: assets/js/wowaddons.js:167
+#: assets/js/wowaddons.js:176
 msgid "Frequently Asked Questions"
 msgstr ""
 
-#: assets/js/wowaddons.js:167
+#: assets/js/wowaddons.js:176
 msgid "Find answers to common questions about WowAddons Pro and make a more informed decision before upgrading."
 msgstr ""
 
-#: assets/js/wowaddons.js:167
+#: assets/js/wowaddons.js:176
 msgid "Ready to Create Better Product Addons?"
 msgstr ""
 
-#: assets/js/wowaddons.js:167
+#: assets/js/wowaddons.js:176
 msgid "Give your customers more ways to personalize, customize, and add complementary products to their orders with WowAddons Pro."
 msgstr ""
 
-#: assets/js/wowaddons.js:167
+#: assets/js/wowaddons.js:176
 msgid "14-Day Money-Back Guarantee • Cancel Anytime"
 msgstr ""
 
-#: assets/js/wowaddons.js:167
+#: assets/js/wowaddons.js:176
 msgid "Failed to load settings"
 msgstr ""
 
-#: assets/js/wowaddons.js:167
+#: assets/js/wowaddons.js:176
 msgid "Settings saved successfully!"
 msgstr ""
 
-#: assets/js/wowaddons.js:167
+#: assets/js/wowaddons.js:176
 msgid "Save failed"
 msgstr ""
 
-#: assets/js/wowaddons.js:167
+#: assets/js/wowaddons.js:176
 msgid "Cleanup Upload Field Files"
 msgstr ""
 
-#: assets/js/wowaddons.js:167
+#: assets/js/wowaddons.js:176
 msgid "Clean up all files uploaded through this field to free storage and remove unused data."
 msgstr ""
 
-#: assets/js/wowaddons.js:167
+#: assets/js/wowaddons.js:176
 msgid "Files that are uploaded but not placed in order"
 msgstr ""
 
-#: assets/js/wowaddons.js:167
-msgid "Removes after a specified number of days."
+#: assets/js/wowaddons.js:176
+msgid "Removes after a specified number of days. Left empty, they are removed after 365 days; enter 0 to keep them."
 msgstr ""
 
-#: assets/js/wowaddons.js:167
+#: assets/js/wowaddons.js:176
 msgid "Files that are uploaded and placed in order"
 msgstr ""
 
-#: assets/js/wowaddons.js:167
+#: assets/js/wowaddons.js:176
+msgid "Removes after a specified number of days."
+msgstr ""
+
+#: assets/js/wowaddons.js:176
 msgid "Files that are uploaded and completed in order"
 msgstr ""
 
-#: assets/js/wowaddons.js:167
+#: assets/js/wowaddons.js:176
 msgid "Save Settings"
 msgstr ""
 
-#: assets/js/wowaddons.js:167
+#: assets/js/wowaddons.js:176
 msgid "Other Settings"
 msgstr ""
 
-#: assets/js/wowaddons.js:167
+#: assets/js/wowaddons.js:176
 msgid "Configure the field label along with all related appearance and behavior settings."
 msgstr ""
 
-#: assets/js/wowaddons.js:167
+#: assets/js/wowaddons.js:176
 msgid "Change your Addon Price text here."
 msgstr ""
 
-#: assets/js/wowaddons.js:167
+#: assets/js/wowaddons.js:176
 msgid "Change your Total Price text here."
 msgstr ""
 
-#: assets/js/wowaddons.js:167
+#: assets/js/wowaddons.js:176
 msgid "Change your shop page Add to Cart text here."
 msgstr ""
 
-#: assets/js/wowaddons.js:167
+#: assets/js/wowaddons.js:176
 msgid "Character Text"
 msgstr ""
 
-#: assets/js/wowaddons.js:167
+#: assets/js/wowaddons.js:176
 msgid "Change your character count label text here."
+msgstr ""
+
+#: assets/js/wowaddons.js:176
+msgid "Select image"
+msgstr ""
+
+#: assets/js/wowaddons.js:176
+msgid "Use this image"
 msgstr ""
 
 #: assets/js/wowcart.js:1

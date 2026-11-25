@@ -123,17 +123,6 @@ class Block_Factory {
 			'spacer'         => 'PRAD\Includes\Blocks\Types\Spacer_Block',
 			'content'        => 'PRAD\Includes\Blocks\Types\Content_Block',
 			'popup'          => 'PRAD\Includes\Blocks\Types\Popup_Block',
-			// Legacy support: Button, Color Swatches, Image Swatches and Products are
-			// deprecated free fields. They can no longer be added in the builder, but
-			// are still rendered here so fields existing users already saved on their
-			// products keep working. They'll be removed in a future release. The
-			// "Advanced" (Pro) versions shown in the builder are added by WowAddons
-			// Pro, which also registers its own renderers for these types through
-			// register_block(). No Pro logic for them lives in this plugin.
-			'button'         => 'PRAD\Includes\Blocks\Types\Button_Block',
-			'color_switch'   => 'PRAD\Includes\Blocks\Types\Color_Switch_Block',
-			'img_switch'     => 'PRAD\Includes\Blocks\Types\Image_Switch_Block',
-			'products'       => 'PRAD\Includes\Blocks\Types\Products_Block',
 			'upload'         => 'PRAD\Includes\Blocks\Types\Upload_Block',
 		);
 
