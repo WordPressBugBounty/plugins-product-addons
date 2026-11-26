@@ -1401,13 +1401,13 @@ class RequestApi {
 	/**
 	 * Retrieve and validate uploaded file.
 	 *
+	 * @param \WP_REST_Request $request The REST API request object.
 	 * @return array|\WP_Error
 	 */
-	protected function get_uploaded_file() {
+	protected function get_uploaded_file( \WP_REST_Request $request ) {
 
-		// Nonce verification before processing form data.
-		$nonce = isset( $_POST['pradnonce'] ) ? sanitize_key( wp_unslash( $_POST['pradnonce'] ) ) : ''; // phpcs:ignore WordPress.Security.NonceVerification
-		if ( ! wp_verify_nonce( $nonce, 'prad-nonce' ) ) {
+		// Nonce verification before processing the file.
+		if ( ! wp_verify_nonce( $request->get_header( 'X-WP-Nonce' ), 'wp_rest' ) ) {
 			return new \WP_Error( 'invalid_nonce', __( 'Invalid nonce.', 'product-addons' ) );
 		}
 
@@ -1430,7 +1430,7 @@ class RequestApi {
 			return new \WP_Error( 'upload_failed', __( 'File upload failed. Please try again.', 'product-addons' ) );
 		}
 
-		$max_file_size = 25 * 1024 * 1024; // 25MB
+		$max_file_size = (int) apply_filters( 'prad_upload_max_file_size', 25 * 1024 * 1024 );
 
 		if ( $file['size'] > $max_file_size || filesize( $file['tmp_name'] ) > $max_file_size ) {
 			return new \WP_Error(
@@ -1479,12 +1479,15 @@ class RequestApi {
 	 *
 	 * @since 1.0.0
 	 *
+	 * @param \WP_REST_Request $request The REST API request object.
 	 * @return WP_REST_Response Response indicating success or failure of the upload.
 	 */
-	public function upload_files_callback() {
+	public function upload_files_callback( \WP_REST_Request $request ) {
 
-		$nonce = isset( $_POST['pradnonce'] ) ? sanitize_key( wp_unslash( $_POST['pradnonce'] ) ) : ''; // phpcs:ignore WordPress.Security.NonceVerification
-		if ( ! wp_verify_nonce( $nonce, 'prad-nonce' ) ) {
+		// The REST nonce (wp_rest) comes in the X-WP-Nonce header that wp-api-fetch sends. A cached
+		// product page carries an expired one; core then answers rest_cookie_invalid_nonce and
+		// wp-api-fetch fetches a new one from admin-ajax.php (see Hooks::handle_nopriv_rest_nonce()).
+		if ( ! wp_verify_nonce( $request->get_header( 'X-WP-Nonce' ), 'wp_rest' ) ) {
 			return new WP_REST_Response(
 				array(
 					'success' => false,
@@ -1523,7 +1526,7 @@ class RequestApi {
 			return $this->upload_error_response( $access );
 		}
 
-		$file = $this->get_uploaded_file();
+		$file = $this->get_uploaded_file( $request );
 
 		if ( is_wp_error( $file ) ) {
 			return new WP_REST_Response(
@@ -1656,8 +1659,11 @@ class RequestApi {
 	 */
 	public function set_analytics_data_callback( \WP_REST_Request $request ) {
 		$request_params = $request->get_params();
-		$nonce          = isset( $request_params['nonce'] ) ? sanitize_key( $request_params['nonce'] ) : '';
-		if ( ! wp_verify_nonce( $nonce, 'prad-nonce' ) ) {
+
+		// The REST nonce (wp_rest) comes in the X-WP-Nonce header that wp-api-fetch sends. A cached
+		// product page carries an expired one; core then answers rest_cookie_invalid_nonce and
+		// wp-api-fetch fetches a new one from admin-ajax.php (see Hooks::handle_nopriv_rest_nonce()).
+		if ( ! wp_verify_nonce( $request->get_header( 'X-WP-Nonce' ), 'wp_rest' ) ) {
 			return new WP_REST_Response(
 				array(
 					'success' => false,

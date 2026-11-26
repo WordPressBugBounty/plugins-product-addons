@@ -1,268 +1,154 @@
-=== WowAddons – Product Addons and Product Options With Custom Fields ===
+=== WowAddons - Product Addons and Product Options With Custom Fields ===
 Contributors: wpxpo, anik4e, jakirhasan
 Tags: product addons, extra product options, product fields, custom fields, conditional logic
 Requires at least: 6.8
 Tested up to: 7.1
 Requires PHP: 7.4
-Stable tag: 1.9.1
+Requires Plugins: woocommerce
+Stable tag: 1.9.2
 License: GPLv3
-License URI: http://www.gnu.org/licenses/gpl-3.0.html
+License URI: https://www.gnu.org/licenses/gpl-3.0.html
  
-Product addons for WooCommerce is an advanced solution that lets you add extra product options and fields in your product pages.
-
-== Description == 
-
-🥇 All-in-one **Product Addons** Plugin with Advanced Fields. 
-💲 Custom Product Options that Help Boost Sales.
-💞 Built by **WPXPO**, the team behind WowStore, PostX and WholesaleX.
-
-😲[View Demo](https://demo.wpxpo.com/wowaddons/) | 🔥[WowAddons Pro](https://www.wpxpo.com/product/wowaddons/) | 📃[Documentation](https://wpxpo.com/docs/wowaddons/)
-
-Simplify product customization with our product addons plugin for WooCommerce! Build extra product options, including radio buttons, checkboxes, dropdowns, file uploads, sliders, date, time, and more with our state-of-the-art product addons customizer.
-
-Allow customers to purchase items tailored to their needs while upselling through priced product addons. With advanced conditional logic and a lightweight design, our options plugin is perfect for upselling and cross-selling. Try the WowAddons now and create a standout shopping experience! 
+Add custom fields, product options, uploads, and conditional choices to WooCommerce products.
+ 
+== Description ==
+ 
+WowAddons lets you build product options without code. Assign option sets to individual products, categories, or all products; reorder fields; set required choices and conditions; and show added costs as customers make selections. Customer choices appear in the cart, checkout, and order.
 
 ## Watch the Plugin in Action - Know the Power of WowAddons! ##
 
 [youtube https://www.youtube.com/watch?v=riSx5n8ae8k]
-
-## How is it Useful? ##
-
-Buyers want freedom of choice - they want product options that work for them. WowAddons helps you achieve this goal. 
-
-With the advanced custom product fields, you can offer any type of personalized product to your customers. Also, the conditional logic settings will help you make personal adjustments, helping you offer products to buyers without hassle! 
+ 
+[View demo](https://demo.wpxpo.com/wowaddons/) | [Documentation](https://wpxpo.com/docs/wowaddons/) | [WowAddons Pro](https://www.wpxpo.com/product/wowaddons/)
+ 
+=== Free product option fields ===
+ 
+* **Text Field:** Collect short text, such as a name for engraving.
+* **Text Area:** Collect longer instructions or messages.
+* **Number:** Request a numeric value.
+* **Email:** Collect an email address.
+* **Telephone:** Collect a phone number with a country dial code selector.
+* **URL:** Request a website or other link.
+* **Radio:** Show a single-choice list.
+* **Checkbox:** Allow one or multiple selections, with minimum and maximum controls.
+* **Switch:** Show a toggle choice.
+* **Dropdown:** Put choices in a select menu.
+* **Range Slider:** Let customers choose a number within a range.
+* **Color Picker:** Let customers select a color.
+* **Date:** Let customers choose a date.
+* **Time:** Let customers choose a time.
+* **Date & Time:** Collect both in one field.
+* **Upload:** Accept JPG, JPEG, and PNG customer files.
+* **Formula:** Calculate an add-on price with the existing basic formula field.
+* **Heading:** Add a label or heading within an option set.
+* **Content:** Add explanatory content.
+* **Popup:** Reveal extra content in a popup.
+* **Shortcode:** Display shortcode-generated content.
+* **Section:** Group related fields.
+* **Separator:** Divide groups visually.
+* **Spacer:** Add space between fields.
+ 
+=== Free features ===
+ 
+* **Flexible assignment:** Show option sets on selected products, categories, or all products.
+* **Conditional logic:** Show or hide supported fields based on customer choices or product attributes.
+* **Pricing:** Add fixed, percentage, or per-character charges; update the displayed price as shoppers select options.
+* **Builder and styling:** Drag, reorder, duplicate, and edit fields; publish or save option sets as drafts; style their product page display.
+* **Validation and orders:** Set required fields and choice limits; carry selections and uploads through the cart, checkout, and order.
+* **Analytics:** Track views, clicks, add-to-cart actions, orders, and sales for option sets.
+ 
+=== Pro product option fields ===
+ 
+With a compatible free plugin and an active Pro license, WowAddons Pro adds:
+ 
+* **Font Picker:** Offer font choices, including uploaded custom fonts.
+* **Advanced Formula:** Calculate prices from other field values using expressions and functions.
+* **Advanced Button:** Present choices as styled buttons.
+* **Advanced Image Swatches:** Present image-based choices.
+* **Advanced Color Swatches:** Present color-based choices.
+* **Advanced Products:** Offer other store products and variations as selectable add-ons.
+ 
+=== Pro features ===
+ 
+* **Live Personalizer:** Let customers personalize products with custom text, uploaded images, fonts, and colors while seeing their changes in a live product preview. Add and position text and image elements on product images, connect them with product option fields, and configure their appearance and conditional visibility. Customers can preview their personalized products before purchasing, and the generated mockup is saved with the cart item and order.
+* **Option images and previews:** Add images to supported choices and show enlarged previews for Radio, Checkbox, and Switch options.
+* **Sale Price and Same Price:** Discount individual choices or apply one price across a field's options.
+* **Option Descriptions:** Explain individual choices in the option list or image preview.
+* **Quantity Selector:** Let shoppers choose an add-on quantity.
+* **Formula Value:** Calculate a field's price from a formula; Advanced Formula provides a separate expression-based field.
+* **Additional pricing modes:** Charge per unit, word, or character excluding spaces.
+* **URL Key:** Prefill supported fields through a product link.
+* **Repeatable Section:** Let shoppers add the same group of fields multiple times.
 
 ## Learn how easy it is to add custom product add-ons to your WooCommerce store! ##
 
 [youtube https://www.youtube.com/watch?v=CKehwKhcXtI]
- 
-
-## Free Product Addon Fields in WowAddons ##
-
-WowAddons includes a wide range of product addons in the free version. You can use these fields to collect customer input, create selectable product options, organize addon layouts, and add custom content to WooCommerce product pages.
-
-✅ **Text Field:** Collect short text input from customers.
-
-✅ **Number:** Let customers enter numeric values.
-
-✅ **Text Area:** Collect longer text or custom instructions.
-
-✅ **Email:** Add a field for customer email addresses.
-
-✅ **Telephone:** Collect phone numbers with a dedicated telephone field.
-
-✅ **Range Slider:** Let customers select a value from a defined range.
-
-✅ **Radio:** Create single-choice product options.
-
-✅ **Checkbox:** Allow customers to select one or multiple options.
-
-✅ **Switch:** Add toggle-style product options.
-
-✅ **Dropdown:** Display product choices in a dropdown menu.
-
-✅ **Color Picker:** Let customers choose a custom color.
-
-✅ **Upload:** Let customers upload JPG and PNG images. WowAddons Pro adds more file types, such as PDF.
-
-✅ **Content:** Add custom content within your product addon layout.
-
-✅ **Date & Time:** Let customers select dates and times.
-
-✅ **Popup:** Display additional content inside a popup.
-
-✅ **Section:** Organize addon fields into sections.
-
-✅ **Separator:** Visually separate different groups of product options.
-
-✅ **Spacer:** Add spacing between addon fields and sections.
-
-✅ **URL / Link:** Collect URLs or links from customers.
-
-✅ **Shortcode:** Display shortcode-generated content within the addon layout.
-
-## Pro Product Addon Fields in WowAddons ##
-
-WowAddons Pro adds additional fields for more advanced product customization and pricing requirements.
-
-⭐ **Font Picker:** Let customers choose from available font options.
-
-⭐ **Advanced Formula:** A separate formula field with its own expression engine, to calculate prices from other fields' values using operators and functions.
-
-⭐ **Advanced Button:** Let customers pick from a group of styled buttons.
-
-⭐ **Advanced Image Swatches:** Let customers choose from image options.
-
-⭐ **Advanced Color Swatches:** Let customers choose from color options.
-
-⭐ **Advanced Products:** Let customers add other products from your store as options.
-
-## Advanced Features from WowAddons Pro ##
-
-WowAddons Pro adds advanced controls to product addon fields, giving you more flexibility over pricing, option presentation, customer input, and field behavior.
-
-⭐ **Live Personalizer:** Show customers their text, colors and images on a live preview of the product, and save the finished preview with the order.
-
-⭐ **Formula Value:** Calculate a field's price using your own custom formula.
-
-⭐ **Same Price:** Apply the same price to every option in a field at once.
-
-⭐ **Option Images:** Add thumbnail images to individual options so customers can see what they are selecting.
-
-⭐ **Sale Price:** Set discounted prices for individual product addon options.
-
-⭐ **Option Descriptions:** Add short descriptions or tooltips to individual addons.
-
-⭐ **Quantity Selector:** Let customers choose a quantity for a product addon.
-
-⭐ **URL Key:** Pre-fill supported product addon fields directly through the product URL.
-
-⭐ **Disable Next N Days:** Prevent customers from selecting upcoming dates within a specified number of days.
-
-⭐ **Repeatable Section:** Let customers repeat the same group of product addon fields multiple times.
-
-⭐ **Image Preview:** Show a live image preview when customers select supported product options.
-
-
-## Why Use WowAddons Product Options Plugin for WooCommerce? ##
-
-**Show Options - for Any or All Products**
-
-Assign extra product options to specific products, categories, or all products instantly with WowAddons' flexible product customizer. 
-
-**It’s a Next-Gen Product Customizer**
-
-WowAddons' intuitive builder simplifies adding product options in WooCommerce. Choose  components from the addon picker view to create custom WooCommerce Product Fields effortlessly.
-
-**Dynamic Price Adjustments**
-
-Charge for WooCommerce product options with regular prices (sale prices come with WowAddons Pro). Product pricing changes dynamically based on the selections. 
-
-**Custom Image Uploads**
- 
-Enable customers to upload JPG and PNG images - if you’re running a printing business, you can let users buy shirts, mugs, etc., with the WowAddons product addons plugin. Other file types, such as PDF, come with WowAddons Pro. 
-
-**Create Fields with Advanced Conditional Logic**
-
-Show or hide fields based on selections! Creating dynamic, engaging product fields for shoppers is super easy with WowAddons.
 
 ## Here's another great video on the ins-and-outs of the features of WowAddons. It's going to give you a 360-degree view of the custom product fields offered by WowAddons: ##
 
 [youtube https://www.youtube.com/watch?v=xgiXz1IaGOc]
 
-
-## More Wow Plugins by WPXPO!
-
-Thank you for considering WowAddons. We have more plugins that can be beneficial for your business. So please have a look at our other plugins.
-
-📄 [**WowInvoice 🔥:**](https://wordpress.org/plugins/wow-pdf-invoices-packing-slips/) A comprehensive PDF invoices & packing slips plugin for WooCommerce that automates documents like invoices, packing slips, and picklists.
-
-🚚 [**WowShipping 🔥:**](https://wordpress.org/plugins/wow-table-rate-shipping/) Dynamically calculate shipping rates based on weight, quantity, product, categories, country, etc, allowing you to avoid undercharging and overcharging.
-
-💝 [**WowStore:**](https://wordpress.org/plugins/product-blocks/) The ultimate WooCommerce solution for building and managing eCommerce sites. Packed with features to enhance conversions and boost sales, it streamlines your store’s performance.
-
-💸 [**WowRevenue:**](https://wordpress.org/plugins/revenue/) The premier WooCommerce plugin for discounts, offering product bundles, BOGO deals, bulk discounts, and more. Increase order value and revenue with seamless bundle offers.
-
-🧲 [**WowOptin:**](https://wordpress.org/plugins/optin/) A cutting-edge plugin for creating opt-ins and popups to capture leads and drive sales. It's Canva-like builder ensures quick, customized designs to meet your goals.
-
-📦 [**WholesaleX:**](https://wordpress.org/plugins/wholesalex/) An all-in-one WooCommerce solution for wholesaling, with features for B2B and B2C hybrid stores. Manage retail and wholesale effortlessly with advanced tools.
-
-💝 [**PostX:**](https://wordpress.org/plugins/ultimate-post/) The top plugin for creating news, magazine, or blog sites. With PostX, build professional websites in three easy steps, enjoying complete customization freedom.
-
-
-= Author =
-Developed by [WPXPO](https://www.wpxpo.com). [Contribute to Product Addons on Bitbucket](https://bitbucket.org/wpstabon/product-addons/) and join the party.
-
-= Source Code =
-
-The JavaScript and CSS files in the plugin's `assets` folder are compiled and minified. The human-readable source (React and SCSS, in the `src` folder) is publicly available at [bitbucket.org/wpstabon/product-addons](https://bitbucket.org/wpstabon/product-addons/).
- 
-To build the assets from source, run `npm install` and then `npm run build-cross` in the plugin folder. The build uses `@wordpress/scripts` (webpack).
- 
-Licenses and copyright notices for the third-party libraries bundled in the compiled JavaScript are listed in `third-party-licenses.txt`.
-
 == Installation ==
-
-= Minimum Requirements =
-
-* WordPress 6.8 or greater
-* PHP version 7.4 or greater
-* MySQL version 5.6 or greater
-
-= Automatic installation =
-
-Automatic installation is the easiest option as WordPress handles the file transfers itself and you don’t even need to leave your web browser. 
-
-1. Go to your WordPress Plugin installation menu (Dashboard > Plugins > Add New)
-2. In the search field type "Product Addons" and press enter.
-3. "Install Now" and then click "Active"
-
-
-= Manual installation =
-
-For Manual installation, you download our product from WordPress directory uploading it to your web-server via your FTP or CPanel application.
-
-1. Download the plugin and unzip it
-2. Using an FTP program or CPanel upload the unzipped plugin folder to your WordPress installation’s wp-content/plugins/ directory.
-3. Activate the plugin from the Plugins menu (Dashboard > Plugins > Installed Plugins) within the WordPress admin.
-
-= Upgrading =
-
-Automatic update working great for this plugin. If you customize the plugin make sure to store a backup before update.
-
-Sometimes because of the permalink issue during the plugin update, just go to WordPress > Settings > Permalinks and hit the ‘Save’ button.
-
+ 
+1. Install and activate WooCommerce.
+2. In WordPress, go to Plugins > Add New, search for WowAddons, and install and activate it.
+3. Open WowAddons to create an option set and assign it to products.
+ 
+Requires WordPress 6.8 or later and PHP 7.4 or later.
+ 
 == Frequently Asked Questions ==
-
-= Is WowAddons suitable for all types of WooCommerce stores? =
-
-Yes, WowAddons is suitable for any WooCommerce store, no matter what types of products you sell.
-
-= Do I need coding knowledge to use WowAddons? =
-
-No, you don’t need to have any kind of coding knowledge to use WowAddons. It’s an intuitive no-code solution. 
-
-= Does WowAddons slow down my website? =
-
-No, WowAddons will not make your site slow, as we have developed it with efficient and modern coding language. It’s a lightweight option. 
-
-= Can customers upload images or files using WowAddons? =
-
-Yes. The free plugin lets customers upload JPG and PNG images. WowAddons Pro adds more file types, such as PDF.
-
-= Can I assign extra options to specific products or categories? =
-
-Yes, you can assign extra options to specific products or products from specific categories.
-
-= Is custom logic available for all product option fields? =
-
-No, for some product fields like Headings, Texts, advanced custom logic options are not available. But it’s available for other addon options. 
-
+ 
+= Can I assign options to specific products? =
+ 
+Yes. Assign option sets to products, categories, or all products. Tag and brand assignment requires Pro.
+ 
+= What files can customers upload? =
+ 
+The free version accepts JPG, JPEG, and PNG. Pro supports additional file types, subject to its settings and validation.
+ 
+= Can I charge for selections? =
+ 
+Yes. Free options can add regular prices to the product. Pro adds sale prices and more pricing controls.
+ 
+= Does WowAddons require coding? =
+ 
+No. Create and arrange fields in the builder.
+ 
 == Privacy ==
-
-WowAddons sends no data to other sites automatically. The only exception is the optional tutorial videos in the builder: opening one loads a YouTube (Google) embed, which sends YouTube your IP address and request details (see "External services" below). Nothing is requested from YouTube until you open a video. WowAddons stores, in your own database:
-
-* **Statistics.** When a visitor views or clicks an option set, a counter goes up. No IP address or personal data is stored. To count each visitor once, the browser keeps a cookie named `prad_cookie_cl_*` (clicks) or `prad_cookie_sc_*` (views) for up to 18 hours. The cookies hold no personal data.
-* **Uploads.** Files customers upload in an Upload field are saved in `wp-content/uploads/prad_option_files/` under a randomised file name and linked from the order. Anyone who has the exact link can open the file, so the random part of the name works as the access key: don't share order links publicly. Files that never reach an order are deleted after 365 days, or the number of days you set in WowAddons > Settings. Files in an order are kept until you set a number of days in WowAddons > Settings.
-* **Public requests and limits.** Two requests from the product page are open to visitors who are not logged in, because shoppers need them: the statistics counter and the file upload. Both check a security token. The counter accepts an event only for a published option set shown on that product, and counts a visitor once per hour. The upload accepts one image or allowed file at a time and limits each visitor (by user ID, or by IP address kept only as a one-way hash for a short time) by number and total size, and the temporary upload folder by total size. Stores can change the limits with filters.
-* **Choices.** What a customer selects or types in an option field is saved with the cart item and the order.
-
-The plugin adds this text to Settings > Privacy > Policy Guide.
-
+ 
+WowAddons stores option set statistics and customer selections on your site. Views and clicks use local cookies named `prad_cookie_sc_*` (up to 18 hours) and `prad_cookie_cl_*` (up to 16 hours). The cookies contain a fixed marker, not customer input. Server rate limits and duplicate checks use short lived, hashed identifiers derived from a visitor's IP address or user ID; the plugin does not store the readable IP in its statistics tables.
+ 
+Customer choices are saved with cart items and orders. Upload field files are stored under `wp-content/uploads/prad_option_files/` and linked from orders. Anyone with an exact file URL can access that file. Files that do not reach an order are deleted after 365 days by default; a store setting can change or disable that period. Ordered files remain until a store retention period is set. Scheduled cleanup depends on WordPress cron running.
+ 
+With Pro, the Live Personalizer also saves a generated preview image with the cart item and order. The plugin adds suggested wording to Settings > Privacy > Policy Guide; store owners should adapt their own privacy policy to their use of these fields.
+ 
 == External services ==
-
-= YouTube videos =
-
-Clicking a tutorial play button loads an embedded video from YouTube (Google). YouTube receives your IP, requested video ID, and browser metadata, and may use cookies under its policies. Viewing is optional and requires no account in this plugin. [Terms](https://www.youtube.com/t/terms) and [Privacy](https://policies.google.com/privacy).
-
+ 
+= YouTube =
+ 
+Opening an optional tutorial in the builder loads a YouTube embed. Google/YouTube then receives the browser's IP address and request information and may set cookies. No YouTube request is needed to use product options. [YouTube terms](https://www.youtube.com/t/terms) | [Google privacy policy](https://policies.google.com/privacy)
+ 
+= WPXPO licensing and updates (Pro only) =
+ 
+When Pro is active, license activation, deactivation, and periodic validation contact `account.wpxpo.com`, sending the license key, site URL, and product identifier. Pro update checks contact the same service. These requests support license status and plugin updates. [WPXPO privacy policy](https://www.wpxpo.com/privacy-policy/)
+ 
+Pro can also install or update its required free plugin from WordPress.org; those requests are governed by [WordPress.org privacy information](https://wordpress.org/about/privacy/). The free plugin itself does not send customer option data to WPXPO.
+ 
 == Screenshots ==
+ 
+1. Product options builder
+2. Dynamic pricing
+3. Conditional logic
+4. Product option fields
+ 
 
-1. Next Gen Addons Builder
-2. Dynamic Pricing (GIF)
-3. Advanced Logic Builder
-4. Editable Custom Fields (Addon blocks)
 
 == Changelog ==
+= 1.9.2 – 26th November 2026 =
+* New: The Upload field shows a check mark when a file finishes uploading.
+* Fix: File uploads and the statistics counter keep working on product pages served from a page cache after the page's security token has expired. They now use the standard WordPress REST nonce.
+* Fix: The Date Picker no longer stops working when its disabled weekdays or dates are not saved as a list.
+
 = 1.9.1 – 19th November 2026 =
 * Update: The styles of the product page, cart and checkout are now generated by the plugin from your saved design settings. The plugin no longer stores CSS text sent by the browser. Existing designs keep their look.
 * Update: The statistics counter and the file upload, which are open to visitors, now check that the option set is published and shown on that product, count a visitor once per hour, and limit each visitor by number and total size of uploads. A cap on the temporary upload folder keeps it from filling the disk. Stores can change the limits with filters.

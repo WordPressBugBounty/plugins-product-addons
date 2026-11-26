@@ -41,6 +41,7 @@ final class Campaigns {
 	 */
 	public static function hellobar_keys() {
 		return array(
+			'prad_helloBar_black_friday_2026_v1',
 			'prad_helloBar_flash_sale_2026_v11',
 		);
 	}
@@ -64,6 +65,12 @@ final class Campaigns {
 				'end'     => '2026-10-15 23:59 Asia/Dhaka',
 				'text'    => __( 'Up to 55% off', 'product-addons' ),
 				'utm_key' => 'birthday',
+			),
+			array(
+				'start'   => '2026-11-12 00:00 Asia/Dhaka',
+				'end'     => '2026-12-06 23:59 Asia/Dhaka',
+				'text'    => __( 'Upgrade to Pro & Save Up to 65% This Black Friday!', 'product-addons' ),
+				'utm_key' => 'plugin_meta_bfcm',
 			),
 		);
 	}

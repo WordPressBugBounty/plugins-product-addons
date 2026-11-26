@@ -2,14 +2,14 @@
 # This file is distributed under the GPLv3.
 msgid ""
 msgstr ""
-"Project-Id-Version: WowAddons – Product Addons and Product Options With Custom Fields 1.9.1\n"
+"Project-Id-Version: WowAddons – Product Addons and Product Options With Custom Fields 1.9.2\n"
 "Report-Msgid-Bugs-To: https://wordpress.org/support/plugin/build\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
-"POT-Creation-Date: 2026-11-19T11:28:25+00:00\n"
+"POT-Creation-Date: 2026-11-26T10:56:19+00:00\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "X-Generator: WP-CLI 2.8.1\n"
 "X-Domain: product-addons\n"
@@ -74,25 +74,29 @@ msgstr ""
 msgid "Settings"
 msgstr ""
 
-#: includes/admin/notice/class-campaigns.php:59
+#: includes/admin/notice/class-campaigns.php:60
 msgid "Summer Sale - Up to 50% OFF"
 msgstr ""
 
-#: includes/admin/notice/class-campaigns.php:65
+#: includes/admin/notice/class-campaigns.php:66
 msgid "Up to 55% off"
 msgstr ""
 
-#: includes/admin/notice/class-campaigns.php:82
+#: includes/admin/notice/class-campaigns.php:72
+msgid "Upgrade to Pro & Save Up to 65% This Black Friday!"
+msgstr ""
+
+#: includes/admin/notice/class-campaigns.php:89
 msgid "New Year Offer!"
 msgstr ""
 
-#: includes/admin/notice/class-campaigns.php:123
+#: includes/admin/notice/class-campaigns.php:130
 #: assets/js/wowaddons.js:1
 msgid "Flash Sale:"
 msgstr ""
 
 #. translators: %s: discount percentage
-#: includes/admin/notice/class-campaigns.php:125
+#: includes/admin/notice/class-campaigns.php:132
 msgid "Enjoy up to %s on WowAddons Pro."
 msgstr ""
 
@@ -102,6 +106,7 @@ msgstr ""
 
 #: includes/admin/notice/class-promo-links.php:48
 #: includes/admin/notice/class-promo-links.php:184
+#: assets/js/wowaddons.js:175
 msgid "Upgrade to Pro"
 msgstr ""
 
@@ -329,8 +334,8 @@ msgid "Settings saved successfully."
 msgstr ""
 
 #: includes/restapi/class-request-api.php:1411
-#: includes/restapi/class-request-api.php:1491
-#: includes/restapi/class-request-api.php:1664
+#: includes/restapi/class-request-api.php:1494
+#: includes/restapi/class-request-api.php:1670
 msgid "Invalid nonce."
 msgstr ""
 
@@ -354,24 +359,24 @@ msgstr ""
 msgid "The uploaded file is not a valid image."
 msgstr ""
 
-#: includes/restapi/class-request-api.php:1511
+#: includes/restapi/class-request-api.php:1514
 msgid "Please upload only one file at a time."
 msgstr ""
 
-#: includes/restapi/class-request-api.php:1679
-#: includes/restapi/class-request-api.php:1703
+#: includes/restapi/class-request-api.php:1685
+#: includes/restapi/class-request-api.php:1709
 msgid "Invalid Analytics data."
 msgstr ""
 
-#: includes/restapi/class-request-api.php:1693
+#: includes/restapi/class-request-api.php:1699
 msgid "Too many requests. Please try again later."
 msgstr ""
 
-#: includes/restapi/class-request-api.php:1715
+#: includes/restapi/class-request-api.php:1721
 msgid "Analytics data already recorded."
 msgstr ""
 
-#: includes/restapi/class-request-api.php:1727
+#: includes/restapi/class-request-api.php:1733
 msgid "Analytics data updated."
 msgstr ""
 
@@ -561,6 +566,18 @@ msgstr ""
 
 #: assets/js/wowaddons.js:1
 msgid "Upgrade Now"
+msgstr ""
+
+#: assets/js/wowaddons.js:1
+msgid "Black Friday Offer:"
+msgstr ""
+
+#: assets/js/wowaddons.js:1
+msgid "Enjoy up to 65% Off"
+msgstr ""
+
+#: assets/js/wowaddons.js:1
+msgid "on Wowaddons Pro"
 msgstr ""
 
 #: assets/js/wowaddons.js:1
@@ -1168,6 +1185,7 @@ msgid "Available in WowAddons Pro"
 msgstr ""
 
 #: assets/js/wowaddons.js:163
+#: assets/js/wowaddons.js:175
 msgid "Explore More"
 msgstr ""
 
@@ -1846,6 +1864,23 @@ msgid "Line through"
 msgstr ""
 
 #: assets/js/wowaddons.js:175
+msgid "Personalizer (Pro)"
+msgstr ""
+
+#: assets/js/wowaddons.js:175
+msgid "Unlock Live Personalizer with WowAddons Pro"
+msgstr ""
+
+#: assets/js/wowaddons.js:175
+msgid "Upgrade to WowAddons Pro to unlock Live Personalizer and let customers see their custom text, images, and designs directly on product images in real time."
+msgstr ""
+
+#: assets/js/wowaddons.js:175
+#: assets/js/wowaddons.js:176
+msgid "Live Personalizer preview"
+msgstr ""
+
+#: assets/js/wowaddons.js:175
 msgid "Option Fields"
 msgstr ""
 
@@ -2095,6 +2130,18 @@ msgid "See All Blogs"
 msgstr ""
 
 #: assets/js/wowaddons.js:176
+msgid "New - Live Personalizer (Pro)"
+msgstr ""
+
+#: assets/js/wowaddons.js:176
+msgid "Let customers personalize products with custom text, images, and designs while watching their changes appear instantly on the product image."
+msgstr ""
+
+#: assets/js/wowaddons.js:176
+msgid "Explore Demo"
+msgstr ""
+
+#: assets/js/wowaddons.js:176
 msgid "Customize Without Boundaries"
 msgstr ""
 
@@ -2104,6 +2151,10 @@ msgstr ""
 
 #: assets/js/wowaddons.js:176
 msgid "WowOptions Badge"
+msgstr ""
+
+#: assets/js/wowaddons.js:176
+msgid "Black Friday: up to 65% off WowAddons Pro. Upgrade to Pro."
 msgstr ""
 
 #: assets/js/wowaddons.js:176

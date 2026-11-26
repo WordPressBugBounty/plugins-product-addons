@@ -66,6 +66,11 @@ class Xpo {
 				'medium'   => 'base-price',
 				'campaign' => 'wowaddons-dashboard',
 			),
+			'plugin_meta_bfcm'       => array(
+				'source'   => 'db-wowaddons-plugin-meta',
+				'medium'   => 'black-friday-sale',
+				'campaign' => 'wowaddons-dashboard',
+			),
 			'plugin_meta_summer_db'  => array(
 				'source'   => 'db-wowaddons-plugin-meta',
 				'medium'   => 'summer-sale',

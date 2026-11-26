@@ -51,6 +51,27 @@ class Hooks {
 
 		add_filter( 'sanitize_post_meta_prad_addons_blocks', array( __CLASS__, 'encode_emoji' ) );
 		add_filter( 'get_post_metadata', array( $this, 'handle_blocks_meta_emoji' ), 10, 4 );
+
+		add_action( 'wp_ajax_nopriv_rest-nonce', array( $this, 'handle_nopriv_rest_nonce' ) );
+	}
+
+	/**
+	 * Gives logged-out visitors a fresh REST nonce.
+	 *
+	 * WordPress prints a REST nonce into every page that loads wp-api-fetch, and a page cache
+	 * serves that page for days. A visitor's nonce expires after 12 to 24 hours, so a request from
+	 * an old cached page fails with rest_cookie_invalid_nonce. wp-api-fetch then asks
+	 * admin-ajax.php?action=rest-nonce for a new nonce and retries, but core registers that action
+	 * for logged-in users only, so for a visitor the retry fails and the error reaches the page.
+	 * This answers it the way core does for a logged-in user. A logged-out nonce is not secret:
+	 * every page load prints one.
+	 *
+	 * @since 1.9.2
+	 *
+	 * @return void
+	 */
+	public function handle_nopriv_rest_nonce() {
+		wp_die( esc_html( wp_create_nonce( 'wp_rest' ) ) );
 	}
 
 	/**
