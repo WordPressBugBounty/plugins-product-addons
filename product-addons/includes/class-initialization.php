@@ -166,7 +166,9 @@ class Initialization {
 		}
 
 		if ( in_array( $pagenow, array( 'post.php', 'post-new.php' ), true ) && 'product' === get_post_type() ) {
-			product_addons()->enqueue_style( 'prad-product-edit-style', 'style-prad-product-edit' );
+			// Base styles of the bundled data views table; the overrides below load after them.
+			product_addons()->enqueue_style( 'prad-product-edit-base-style', 'prad-product-edit' );
+			product_addons()->enqueue_style( 'prad-product-edit-style', 'style-prad-product-edit', array( 'prad-product-edit-base-style' ) );
 			product_addons()->enqueue_script( 'prad-product-edit-script', 'prad-product-edit' );
 
 			wp_localize_script(

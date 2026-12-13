@@ -150,6 +150,58 @@ class PriceHandler {
 	}
 
 	/**
+	 * Neutralize a customer-typed value (text, textarea, email, etc.) before it is stored as order item meta.
+	 *
+	 * WooCommerce prints visible item meta as HTML, so the text must not be able to open a tag.
+	 * Only the display copy is changed; the price still uses the raw value (a per-character price
+	 * counts the characters typed). Values already built as HTML here (uploads, sections) are untouched.
+	 *
+	 * @param array $field Field data array.
+	 * @param mixed $res   Display value from resolve_field_display_value().
+	 * @return mixed
+	 */
+	private function escape_plain_display_value( $field, $res ) {
+		if ( ! is_string( $res ) || '' === $res ) {
+			return $res;
+		}
+		$type = $field['type'] ?? '';
+		if ( in_array( $type, array( 'upload', 'section' ), true ) || is_array( $field['value'] ?? '' ) ) {
+			return $res;
+		}
+		return $this->neutralize_markup( $res );
+	}
+
+	/**
+	 * The display value of a stored field as this version builds it, with customer text neutralized.
+	 *
+	 * Used to show order item meta saved by versions that stored customer text as typed.
+	 *
+	 * @since 1.9.3
+	 *
+	 * @param array $field Field data saved with the order (`prad_additional.field_raw`).
+	 * @return mixed
+	 */
+	public function get_safe_display_value( array $field ) {
+		$res = $this->resolve_field_display_value( $field, apply_filters( 'prad_allowed_html_tags', array() ) );
+		return $this->escape_plain_display_value( $field, $res );
+	}
+
+	/**
+	 * Turn every "<" in customer text into "&lt;" so no HTML tag can be formed from it.
+	 *
+	 * Without a "<" nothing in the text can become an element, so this is enough wherever the text
+	 * is printed as HTML. Quotes and "&" are left as typed, so plain-text emails, the order REST API
+	 * and order exports keep showing the text the customer entered. WordPress's own text
+	 * sanitizers already turn a stray "<" into "&lt;" the same way.
+	 *
+	 * @param mixed $text Customer text.
+	 * @return string
+	 */
+	private function neutralize_markup( $text ) {
+		return is_scalar( $text ) ? str_replace( '<', '&lt;', (string) $text ) : '';
+	}
+
+	/**
 	 * Build display HTML for an upload field (list of file links).
 	 *
 	 * @param array $field                  Field data array.
@@ -178,15 +230,15 @@ class PriceHandler {
 		if ( isset( $value['path'] ) ) {
 			return $this->is_image_url( $value['path'] )
 				? wp_kses( '<a href="' . esc_url( $value['path'] ) . '"><img src="' . esc_url( $value['path'] ) . '" alt="' . esc_attr( $value['name'] ) . '" /></a>', $prad_allowed_html_tags )
-				: wp_kses( '<span><strong>' . __( 'Name', 'product-addons' ) . ': </strong>' . wp_kses_post( $value['name'] ) . '</span><span> <strong>' . __( 'Path', 'product-addons' ) . ':</strong> ' . wp_kses_post( $value['path'] ) . '</span>', $prad_allowed_html_tags );
+				: wp_kses( '<span><strong>' . __( 'Name', 'product-addons' ) . ': </strong>' . $this->neutralize_markup( $value['name'] ) . '</span><span> <strong>' . __( 'Path', 'product-addons' ) . ':</strong> ' . $this->neutralize_markup( $value['path'] ) . '</span>', $prad_allowed_html_tags );
 		}
 		if ( isset( $value[0]['label'] ) ) {
 			return $this->resolve_labeled_items_display( $value, $prad_allowed_html_tags );
 		}
 		if ( isset( $value['date'] ) || isset( $value['time'] ) ) {
-			return ( $value['date'] ?? '' ) . ' ' . ( $value['time'] ?? '' );
+			return $this->neutralize_markup( ( $value['date'] ?? '' ) . ' ' . ( $value['time'] ?? '' ) );
 		}
-		return implode( ' | ', $value );
+		return implode( ' | ', array_map( array( $this, 'neutralize_markup' ), $value ) );
 	}
 
 	/**
@@ -201,11 +253,11 @@ class PriceHandler {
 		foreach ( $value as $item ) {
 			$count_val = isset( $item['count'] ) && '' !== $item['count'] ? $item['count'] : 1;
 			if ( isset( $item['label'] ) ) {
-				$label   = wp_kses( '<span>' . $item['label'] . '</span>', $prad_allowed_html_tags );
-				$count   = wp_kses( '<span> <strong>' . __( 'Count', 'product-addons' ) . ':</strong> ' . $count_val . '</span>', $prad_allowed_html_tags );
+				$label   = wp_kses( '<span>' . $this->neutralize_markup( $item['label'] ) . '</span>', $prad_allowed_html_tags );
+				$count   = wp_kses( '<span> <strong>' . __( 'Count', 'product-addons' ) . ':</strong> ' . $this->neutralize_markup( $count_val ) . '</span>', $prad_allowed_html_tags );
 				$labels .= $label . $count . ', ';
 			} else {
-				$labels .= $item . ', ';
+				$labels .= $this->neutralize_markup( $item ) . ', ';
 			}
 		}
 		return $labels;
@@ -309,7 +361,7 @@ class PriceHandler {
 				$price_data[ $field['optionid'] ] = ( $price_data[ $field['optionid'] ] ?? 0 ) + $opt_price;
 			}
 
-			$entry = $this->build_extra_data_entry( $field, $opt_price, $ctx['product_id'], $res, $ctx['showPrice'] ?? true );
+			$entry = $this->build_extra_data_entry( $field, $opt_price, $ctx['product_id'], $this->escape_plain_display_value( $field, $res ), $ctx['showPrice'] ?? true );
 			if ( null !== $own_price ) {
 				$entry['prad_additional']['price_only'] = true;
 			}

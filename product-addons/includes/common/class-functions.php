@@ -375,15 +375,22 @@ class Functions {
 	 * The CSS is generated on the server from the option set's saved blocks (see CSS_Generator).
 	 * The text previously stored in the 'prad_addons_css' meta is no longer read. If CSS is
 	 * generated, it registers a dummy style handle, enqueues it, and adds the CSS inline using
-	 * `wp_add_inline_style`.
+	 * `wp_add_inline_style`. Each option set's CSS is added only once per request.
 	 *
 	 * @param int   $id   The post ID from which to render the addon CSS.
 	 * @param mixed $type The context in which to render the CSS (e.g., 'print' for printing).
 	 */
 	public function render_addon_css( $id, $type = '' ) {
+		$handle = 'prad-addons-css-' . $id;
+
+		// wp_add_inline_style() appends, so a second call for the same option set would
+		// output its CSS again. The handle stays registered after it is printed too.
+		if ( wp_style_is( $handle, 'registered' ) ) {
+			return;
+		}
+
 		$prad_addons_css = CSS_Generator::post_css( (int) $id );
 		if ( $prad_addons_css ) {
-			$handle = 'prad-addons-css-' . $id;
 			wp_register_style( $handle, false ); // phpcs:ignore
 			wp_enqueue_style( $handle );
 			wp_add_inline_style( $handle, $prad_addons_css );

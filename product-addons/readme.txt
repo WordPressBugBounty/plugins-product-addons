@@ -5,7 +5,7 @@ Requires at least: 6.8
 Tested up to: 7.1
 Requires PHP: 7.4
 Requires Plugins: woocommerce
-Stable tag: 1.9.2
+Stable tag: 1.9.3
 License: GPLv3
 License URI: https://www.gnu.org/licenses/gpl-3.0.html
  
@@ -88,6 +88,12 @@ With a compatible free plugin and an active Pro license, WowAddons Pro adds:
 
 [youtube https://www.youtube.com/watch?v=xgiXz1IaGOc]
 
+= Source Code =
+
+The JavaScript and CSS files in the plugin's `assets` folder are compiled and minified. The human-readable source (React and SCSS, in the `src` folder) is publicly available at [bitbucket.org/wpstabon/product-addons](https://bitbucket.org/wpstabon/product-addons/).
+
+To build the assets from source, run `npm install` and then `npm run build-cross` in the plugin folder. The build uses `@wordpress/scripts` (webpack).
+
 == Installation ==
  
 1. Install and activate WooCommerce.
@@ -123,17 +129,11 @@ Customer choices are saved with cart items and orders. Upload field files are st
 With Pro, the Live Personalizer also saves a generated preview image with the cart item and order. The plugin adds suggested wording to Settings > Privacy > Policy Guide; store owners should adapt their own privacy policy to their use of these fields.
  
 == External services ==
- 
-= YouTube =
- 
-Opening an optional tutorial in the builder loads a YouTube embed. Google/YouTube then receives the browser's IP address and request information and may set cookies. No YouTube request is needed to use product options. [YouTube terms](https://www.youtube.com/t/terms) | [Google privacy policy](https://policies.google.com/privacy)
- 
-= WPXPO licensing and updates (Pro only) =
- 
-When Pro is active, license activation, deactivation, and periodic validation contact `account.wpxpo.com`, sending the license key, site URL, and product identifier. Pro update checks contact the same service. These requests support license status and plugin updates. [WPXPO privacy policy](https://www.wpxpo.com/privacy-policy/)
- 
-Pro can also install or update its required free plugin from WordPress.org; those requests are governed by [WordPress.org privacy information](https://wordpress.org/about/privacy/). The free plugin itself does not send customer option data to WPXPO.
- 
+
+* **YouTube.** Opening a builder tutorial loads its video and sends YouTube the video ID, your IP address and browser details. YouTube may set cookies. [Privacy](https://policies.google.com/privacy)
+* **WPXPO (Pro).** License activation, deactivation, periodic validation and update checks contact [WPXPO](https://account.wpxpo.com/). License requests send the key, site URL and product ID. [Privacy](https://www.wpxpo.com/privacy-policy/)
+* **WordPress.org (Pro).** Installing or updating the required free plugin requests its package from WordPress.org, exposing the server IP and requested plugin. [Privacy](https://wordpress.org/about/privacy/)
+
 == Screenshots ==
  
 1. Product options builder
@@ -144,6 +144,13 @@ Pro can also install or update its required free plugin from WordPress.org; thos
 
 
 == Changelog ==
+= 1.9.3 – 13th December 2026 =
+* Security: Text that customers type into add-on fields is now always shown as plain text on the order screens, in order emails and in the cart, so it can no longer add HTML to the page. Orders placed with earlier versions are shown the same way. Reported by Junwoo Seo through Wordfence.
+* Fix: Each option set's styles are added to the page only once. On some variable products they were repeated many times, which made the page larger and slower to load.
+* Fix: The product page counts characters for Per Character prices the way the cart does, so emoji count as one character and spaces at the start or end are not counted.
+* Update: The option set list, analytics and product edit tables use the plugin's own table view instead of bundling the WordPress DataViews package, which makes the admin scripts smaller. The title column stays readable on narrow screens.
+* Update: The readme has a Source Code section that links to the public source of the compiled scripts and styles, and a shorter note about the optional YouTube tutorial videos.
+
 = 1.9.2 – 26th November 2026 =
 * New: The Upload field shows a check mark when a file finishes uploading.
 * Fix: File uploads and the statistics counter keep working on product pages served from a page cache after the page's security token has expired. They now use the standard WordPress REST nonce.

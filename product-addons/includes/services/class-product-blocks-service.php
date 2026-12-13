@@ -16,11 +16,15 @@ defined( 'ABSPATH' ) || exit;
 class Product_Blocks_Service {
 
 	/**
-	 * Cache for blocks data
+	 * Cache for blocks data, shared by every instance for the request.
+	 *
+	 * Callers (and product-addons-pro) create their own instances, and
+	 * get_product_blocks_data() queues the option set's CSS on a cache miss, so a
+	 * per-instance cache let the same CSS be built and appended many times per page.
 	 *
 	 * @var array
 	 */
-	private array $blocks_cache = array();
+	private static array $blocks_cache = array();
 
 	/**
 	 * Cache for price data
@@ -37,8 +41,8 @@ class Product_Blocks_Service {
 	 */
 	public function get_product_blocks_data( int $product_id ): array {
 		// Check cache first.
-		if ( isset( $this->blocks_cache[ $product_id ] ) ) {
-			return $this->blocks_cache[ $product_id ];
+		if ( isset( self::$blocks_cache[ $product_id ] ) ) {
+			return self::$blocks_cache[ $product_id ];
 		}
 
 		$result = array(
@@ -75,7 +79,7 @@ class Product_Blocks_Service {
 		}
 
 		// Cache the result.
-		$this->blocks_cache[ $product_id ] = $result;
+		self::$blocks_cache[ $product_id ] = $result;
 
 		return $result;
 	}
@@ -89,8 +93,8 @@ class Product_Blocks_Service {
 	public function get_product_blocks( int $product_id ): array {
 		$cache_key = 'raw_' . $product_id;
 
-		if ( isset( $this->blocks_cache[ $cache_key ] ) ) {
-			return $this->blocks_cache[ $cache_key ];
+		if ( isset( self::$blocks_cache[ $cache_key ] ) ) {
+			return self::$blocks_cache[ $cache_key ];
 		}
 
 		$result = array(
@@ -121,7 +125,7 @@ class Product_Blocks_Service {
 		}
 
 		// Cache the result.
-		$this->blocks_cache[ $cache_key ] = $result;
+		self::$blocks_cache[ $cache_key ] = $result;
 
 		return $result;
 	}
