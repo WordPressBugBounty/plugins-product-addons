@@ -34,13 +34,15 @@ final class Campaigns {
 	}
 
 	/**
-	 * Hello bar ids the dashboard may dismiss. Every `id` in reactjs/src/dashboard/hellobar/index.js
+	 * Hello bar ids the dashboard may dismiss. Every `id` in src/components/hellobar/index.js
 	 * must be listed here, or its bar can't be hidden: add the id here when you add a hello bar there.
 	 *
 	 * @return string[]
 	 */
 	public static function hellobar_keys() {
 		return array(
+			'prad_helloBar_regular_sale_2026_v1',
+			'prad_helloBar_holiday_sale_2026_v1',
 			'prad_helloBar_black_friday_2026_v1',
 			'prad_helloBar_flash_sale_2026_v11',
 		);
@@ -71,6 +73,18 @@ final class Campaigns {
 				'end'     => '2026-12-06 23:59 Asia/Dhaka',
 				'text'    => __( 'Upgrade to Pro & Save Up to 65% This Black Friday!', 'product-addons' ),
 				'utm_key' => 'plugin_meta_bfcm',
+			),
+			array(
+				'start'   => '2026-12-14 00:00 Asia/Dhaka',
+				'end'     => '2026-12-21 23:59 Asia/Dhaka',
+				'text'    => __( 'Upgrade to Pro - Up to 40% Off', 'product-addons' ),
+				'utm_key' => 'plugin_meta_regular',
+			),
+			array(
+				'start'   => '2026-12-22 00:00 Asia/Dhaka',
+				'end'     => '2027-01-17 23:59 Asia/Dhaka',
+				'text'    => __( 'Upgrade to Pro - Up to 50% Off', 'product-addons' ),
+				'utm_key' => 'plugin_meta_holiday',
 			),
 		);
 	}

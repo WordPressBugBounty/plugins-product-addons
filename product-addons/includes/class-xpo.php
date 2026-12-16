@@ -1,4 +1,4 @@
-<?php //phpcs:ignore
+<?php
 /**
  * Xpo class for Product Addons plugin.
  *
@@ -69,6 +69,16 @@ class Xpo {
 			'plugin_meta_bfcm'       => array(
 				'source'   => 'db-wowaddons-plugin-meta',
 				'medium'   => 'black-friday-sale',
+				'campaign' => 'wowaddons-dashboard',
+			),
+			'plugin_meta_regular'    => array(
+				'source'   => 'db-wowaddons',
+				'medium'   => 'regular-plugin-meta',
+				'campaign' => 'wowaddons-dashboard',
+			),
+			'plugin_meta_holiday'    => array(
+				'source'   => 'db-wowaddons',
+				'medium'   => 'holiday-plugin-meta',
 				'campaign' => 'wowaddons-dashboard',
 			),
 			'plugin_meta_summer_db'  => array(
