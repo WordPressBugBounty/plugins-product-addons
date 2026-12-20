@@ -1,5 +1,12 @@
 == Changelog ==
 
+= 1.9.3 – 13th December 2026 =
+* Security: Text that customers type into add-on fields is now always shown as plain text on the order screens, in order emails and in the cart, so it can no longer add HTML to the page. Orders placed with earlier versions are shown the same way. Reported by Junwoo Seo through Wordfence.
+* Fix: Each option set's styles are added to the page only once. On some variable products they were repeated many times, which made the page larger and slower to load.
+* Fix: The product page counts characters for Per Character prices the way the cart does, so emoji count as one character and spaces at the start or end are not counted.
+* Update: The option set list, analytics and product edit tables use the plugin's own table view instead of bundling the WordPress DataViews package, which makes the admin scripts smaller. The title column stays readable on narrow screens.
+* Update: The readme has a Source Code section that links to the public source of the compiled scripts and styles, and a shorter note about the optional YouTube tutorial videos.
+
 = 1.9.2 – 26th November 2026 =
 * New: The Upload field shows a check mark when a file finishes uploading.
 * Fix: File uploads and the statistics counter keep working on product pages served from a page cache after the page's security token has expired. They now use the standard WordPress REST nonce.

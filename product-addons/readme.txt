@@ -5,7 +5,7 @@ Requires at least: 6.8
 Tested up to: 7.1
 Requires PHP: 7.4
 Requires Plugins: woocommerce
-Stable tag: 1.9.4
+Stable tag: 1.9.5
 License: GPLv3
 License URI: https://www.gnu.org/licenses/gpl-3.0.html
 
@@ -115,20 +115,20 @@ No. Create and arrange fields in the builder.
 
 == Screenshots ==
  
-1. Product options builder
-2. Dynamic pricing
-3. Conditional logic
-4. Product option fields
+1. Custom product field types – everything you need to build any product option.
+2. Dynamic pricing – addon and total prices update live as customers choose options.
+3. Conditional logic – show or hide fields instantly based on what the customer picks.
+4. Intuitive add-ons builder – add, configure, and preview fields in real time.
+5. Assign options – add to all products, specific products, categories, tags (pro), or brands (pro) – with exclusions.
 
 == Changelog ==
+= 1.9.5 – 20th December 2026 =
+* Fix: Saving an option set no longer fails with "You are not allowed to do this" on hosts that limit how many requests a visitor can send at once. The builder sends a refused request again after a short wait, and an error message now says what went wrong.
+* Fix: If the builder cannot load an option set's product assignment or the global styles, saving keeps the saved ones instead of replacing them with defaults.
+* Fix: When the quantity in the cart changes, the add-on prices shown at checkout and saved in the order match the recalculated cart price. A price formula that drops to zero at one quantity and goes back up at another is priced correctly.
+* Fix: Files uploaded with a purchase stay linked on WowSubscription renewal orders, and a renewal no longer moves the purchase's files.
+
 = 1.9.4 – 15th December 2026 =
 * Update: The readme is rewritten and shorter. Changes from older versions are in changelog.txt.
-
-= 1.9.3 – 13th December 2026 =
-* Security: Text that customers type into add-on fields is now always shown as plain text on the order screens, in order emails and in the cart, so it can no longer add HTML to the page. Orders placed with earlier versions are shown the same way. Reported by Junwoo Seo through Wordfence.
-* Fix: Each option set's styles are added to the page only once. On some variable products they were repeated many times, which made the page larger and slower to load.
-* Fix: The product page counts characters for Per Character prices the way the cart does, so emoji count as one character and spaces at the start or end are not counted.
-* Update: The option set list, analytics and product edit tables use the plugin's own table view instead of bundling the WordPress DataViews package, which makes the admin scripts smaller. The title column stays readable on narrow screens.
-* Update: The readme has a Source Code section that links to the public source of the compiled scripts and styles, and a shorter note about the optional YouTube tutorial videos.
 
 [See the full changelog](https://plugins.svn.wordpress.org/product-addons/trunk/changelog.txt)

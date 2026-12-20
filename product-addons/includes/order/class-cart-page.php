@@ -95,8 +95,8 @@ class CartPage {
 			return;
 		}
 
-		foreach ( $cart->get_cart() as $cart_item ) {
-			if ( ! empty( $cart_item['prad_selection']['price'] ) ) {
+		foreach ( $cart->get_cart() as $cart_item_key => $cart_item ) {
+			if ( ! empty( $cart_item['prad_selection_raw'] ) && isset( $cart_item['prad_selection']['price'] ) ) {
 
 				$product       = $cart_item['data'];
 				$option_price  = floatval( $cart_item['prad_selection']['price'] );
@@ -108,7 +108,22 @@ class CartPage {
 				$data = $this->price_handler->calculate_option_price( $cart_item['prad_selection_raw'], $cart_item['product_id'], $cart_item['prad_option_published_ids'], $cart_item['variation_id'], $cart_item['quantity'] );
 				if ( isset( $data['price'] ) ) {
 					$option_price = floatval( $data['price'] );
+					// Checkout reads the saved selection, not the recalculated product price.
+					// Keep supplemental entries added outside the field price calculation.
+					foreach ( $cart_item['prad_selection']['extra_data'] ?? array() as $entry ) {
+						if ( ! isset( $entry['prad_additional']['opt_price'] ) ) {
+							$data['extra_data'][] = $entry;
+						}
+					}
+					$cart->cart_contents[ $cart_item_key ]['prad_selection'] = $data;
 				}
+
+				// A formula can go through zero and back. Keep resetting its base on
+				// each pass, but leave purely informational fields out of pricing.
+				if ( ! $option_price && empty( $cart_item['prad_selection']['price'] ) && empty( $cart_item['prad_price_applied'] ) ) {
+					continue;
+				}
+				$cart->cart_contents[ $cart_item_key ]['prad_price_applied'] = true;
 
 				// Support for Bookings and Appointments For WooCommerce Premium by PluginHive.
 				if ( ! empty( $cart_item['phive_booked_price'] ) ) {

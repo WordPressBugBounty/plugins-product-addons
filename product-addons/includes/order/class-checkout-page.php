@@ -61,11 +61,19 @@ class CheckoutPage {
 			$type       = isset( $additional['type'] ) && is_string( $additional['type'] ) ? $additional['type'] : '';
 			$field      = isset( $additional['field_raw'] ) && is_array( $additional['field_raw'] ) ? $additional['field_raw'] : null;
 
-			// Uploads and sections build their HTML from escaped parts, and a price-only field shows just its price.
-			if ( null === $field || ! isset( $entry['name'] ) || ! is_scalar( $entry['name'] ) || in_array( $type, array( 'upload', 'section', 'custom_formula', 'advanced_formula' ), true ) || ! empty( $additional['price_only'] ) ) {
+			if ( null === $field || ! isset( $entry['name'] ) || ! is_scalar( $entry['name'] ) || in_array( $type, array( 'custom_formula', 'advanced_formula' ), true ) || ! empty( $additional['price_only'] ) ) {
 				continue;
 			}
 			if ( rawurldecode( (string) $entry['name'] ) !== (string) $meta->key ) {
+				continue;
+			}
+
+			// Uploads and sections already contain the escaped HTML built at checkout.
+			if ( in_array( $type, array( 'upload', 'section' ), true ) ) {
+				$final = $this->renewal_upload_value( $item, $entry['name'], $value );
+				if ( null !== $final ) {
+					return $final;
+				}
 				continue;
 			}
 
@@ -96,6 +104,28 @@ class CheckoutPage {
 	}
 
 	/**
+	 * A renewal can precede the purchase's move from order_placed to order_completed.
+	 * Follow only the original field when both lines reference the same uploads.
+	 *
+	 * @param \WC_Order_Item $item Renewal line.
+	 * @param string         $name Stored field label.
+	 * @param string         $value Saved display value.
+	 * @return string|null Finalized markup, or null to keep the existing display.
+	 */
+	private function renewal_upload_value( $item, $name, $value ) {
+		if ( false === strpos( $value, '/prad_option_files/order_placed/' ) ) {
+			return null;
+		}
+		$source_id = (int) $item->get_meta( '_wowsub_source_order_item_id' );
+		$paths     = $item->get_meta( '_prad_option_uploads_path' );
+		if ( ! $source_id || ! is_array( $paths ) || ! $paths || $paths !== wc_get_order_item_meta( $source_id, '_prad_option_uploads_path' ) ) {
+			return null;
+		}
+		$final = wc_get_order_item_meta( $source_id, $name );
+		return is_string( $final ) && false !== strpos( $final, '/prad_option_files/order_completed/' ) ? wp_kses_post( $final ) : null;
+	}
+
+	/**
 	 * Moved Files when order status is completed
 	 *
 	 * Retrieves the WooCommerce order by ID and checks for the custom meta field
@@ -107,7 +137,9 @@ class CheckoutPage {
 	public function prad_woocommerce_order_status_completed( $order_id ) {
 		$order = wc_get_order( $order_id );
 
-		if ( ! $order ) {
+		// WowSubscription renewals reuse the purchase's upload links. Only the
+		// original checkout owns those files and may move them on completion.
+		if ( ! $order || $order->get_meta( '_wowsub_cycle_key', true ) ) {
 			return;
 		}
 
